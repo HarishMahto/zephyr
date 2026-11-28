@@ -1,14 +1,16 @@
 import React from 'react';
 import {
   Box, Container, Typography, Grid, Card, CardContent,
-  Chip, Divider, Link as MuiLink,
+  Chip, Divider, Link as MuiLink, useTheme,
 } from '@mui/material';
 import { OpenInNew, Air, Shield, Spa } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import { alpha } from '@mui/material/styles';
 import { BRAND } from '@/theme/zephyrTheme';
 
-const AboutPage: React.FC = () => (
+const AboutPage: React.FC = () => {
+  const theme = useTheme();
+  return (
   <Box component="main" sx={{ pt: 12, pb: 10 }}>
     <Container maxWidth="lg">
       <motion.div
@@ -33,7 +35,7 @@ const AboutPage: React.FC = () => (
           <Typography variant="h2" sx={{ mb: 2 }}>
             About <span className="gradient-text">Zephyr</span>
           </Typography>
-          <Typography variant="body1" sx={{ color: BRAND.slate400, maxWidth: 600, mx: 'auto', lineHeight: 1.8 }}>
+          <Typography variant="body1" sx={{ color: 'text.secondary', maxWidth: 600, mx: 'auto', lineHeight: 1.8 }}>
             Zephyr is a GenAI-powered assistant that helps families and communities
             navigate severe winter smog and urban air pollution using real-time data
             and personalized AI recommendations.
@@ -70,7 +72,7 @@ const AboutPage: React.FC = () => (
                     <Typography variant="h6" sx={{ fontWeight: 700, mb: 1.5, color: item.color }}>
                       {item.title}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: BRAND.slate400, lineHeight: 1.75 }}>
+                    <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.75 }}>
                       {item.content}
                     </Typography>
                   </CardContent>
@@ -96,7 +98,7 @@ const AboutPage: React.FC = () => (
               { label: 'FastAPI', color: BRAND.emerald },
               { label: 'Google Gemini', color: BRAND.amber },
               { label: 'Zustand', color: BRAND.rose },
-              { label: 'Vercel', color: BRAND.white },
+              { label: 'Vercel', color: theme.palette.text.primary },
               { label: 'OpenAQ', color: '#06B6D4' },
               { label: 'Open-Meteo', color: '#10B981' },
             ].map((tech) => (
@@ -139,7 +141,7 @@ const AboutPage: React.FC = () => (
                       {source.name}
                       <OpenInNew sx={{ fontSize: 14 }} />
                     </MuiLink>
-                    <Typography variant="caption" sx={{ color: BRAND.slate400 }}>
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                       {source.desc}
                     </Typography>
                   </CardContent>
@@ -151,6 +153,7 @@ const AboutPage: React.FC = () => (
       </motion.div>
     </Container>
   </Box>
-);
+  );
+};
 
 export default AboutPage;

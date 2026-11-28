@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   Box, Typography, TextField, Button, Stepper, Step, StepLabel,
-  FormControlLabel, Checkbox, FormGroup, Chip, Slider,
+  FormControlLabel, Checkbox, FormGroup, Chip, Slider, useTheme,
 } from '@mui/material';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -41,6 +41,8 @@ interface ProfileSetupProps {
 }
 
 const ProfileSetup: React.FC<ProfileSetupProps> = ({ onComplete }) => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
   const { setProfile } = useProfileStore();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<Partial<UserProfile>>({
@@ -89,7 +91,7 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ onComplete }) => {
           onChange={(e) => update('city', e.target.value)}
           aria-label="Enter your city"
         />
-        <Typography variant="caption" sx={{ color: BRAND.slate400, mt: 1.5, display: 'block' }}>
+        <Typography variant="caption" sx={{ color: 'text.secondary', mt: 1.5, display: 'block' }}>
           We use your city to fetch real-time AQI and tailor advice to local conditions.
         </Typography>
       </Box>
@@ -101,8 +103,8 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ onComplete }) => {
           <Typography variant="h6" sx={{ fontWeight: 700 }}>Tell us about your household</Typography>
         </Box>
         <Box sx={{ mb: 3 }}>
-          <Typography variant="body2" sx={{ color: BRAND.slate400, mb: 2 }}>
-            Household size: <strong style={{ color: BRAND.white }}>{form.familySize}</strong>
+          <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
+            Household size: <strong style={{ color: theme.palette.text.primary }}>{form.familySize}</strong>
           </Typography>
           <Slider
             value={form.familySize ?? 2}
@@ -157,7 +159,7 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ onComplete }) => {
           <Typography variant="h6" sx={{ fontWeight: 700 }}>Daily commute & heating</Typography>
         </Box>
 
-        <Typography variant="body2" sx={{ color: BRAND.slate400, mb: 1.5 }}>Primary commute method</Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.5 }}>Primary commute method</Typography>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 3 }}>
           {COMMUTE_OPTIONS.map((opt) => (
             <Chip
@@ -169,17 +171,17 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ onComplete }) => {
               sx={{
                 cursor: 'pointer',
                 background: form.commuteType === opt.value
-                  ? alpha(BRAND.cyan, 0.2)
-                  : alpha(BRAND.slate700, 0.4),
-                border: `1px solid ${form.commuteType === opt.value ? BRAND.cyan : alpha(BRAND.slate400, 0.2)}`,
-                color: form.commuteType === opt.value ? BRAND.cyan : BRAND.slate400,
+                  ? alpha(theme.palette.primary.main, 0.18)
+                  : isDark ? alpha(BRAND.slate700, 0.4) : alpha(BRAND.slate100, 0.9),
+                border: `1px solid ${form.commuteType === opt.value ? theme.palette.primary.main : theme.palette.divider}`,
+                color: form.commuteType === opt.value ? theme.palette.primary.main : theme.palette.text.secondary,
                 fontWeight: form.commuteType === opt.value ? 600 : 400,
               }}
             />
           ))}
         </Box>
 
-        <Typography variant="body2" sx={{ color: BRAND.slate400, mb: 1.5 }}>Home heating type</Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.5 }}>Home heating type</Typography>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
           {HEATING_OPTIONS.map((opt) => (
             <Chip
@@ -191,10 +193,10 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ onComplete }) => {
               sx={{
                 cursor: 'pointer',
                 background: form.heatingType === opt.value
-                  ? alpha(BRAND.violet, 0.2)
-                  : alpha(BRAND.slate700, 0.4),
-                border: `1px solid ${form.heatingType === opt.value ? BRAND.violet : alpha(BRAND.slate400, 0.2)}`,
-                color: form.heatingType === opt.value ? '#A78BFA' : BRAND.slate400,
+                  ? alpha(BRAND.violet, 0.18)
+                  : isDark ? alpha(BRAND.slate700, 0.4) : alpha(BRAND.slate100, 0.9),
+                border: `1px solid ${form.heatingType === opt.value ? BRAND.violet : theme.palette.divider}`,
+                color: form.heatingType === opt.value ? (isDark ? '#A78BFA' : '#6D28D9') : theme.palette.text.secondary,
                 fontWeight: form.heatingType === opt.value ? 600 : 400,
               }}
             />
@@ -207,7 +209,7 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ onComplete }) => {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
           <Typography variant="h6" sx={{ fontWeight: 700 }}>What matters most to you?</Typography>
         </Box>
-        <Typography variant="body2" sx={{ color: BRAND.slate400, mb: 2.5 }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2.5 }}>
           Select all that apply — Zephyr will tailor advice to your priorities.
         </Typography>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
@@ -221,9 +223,11 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ onComplete }) => {
                 icon={selected ? <Check sx={{ fontSize: '14px !important' }} /> : undefined}
                 sx={{
                   cursor: 'pointer',
-                  background: selected ? alpha(BRAND.emerald, 0.15) : alpha(BRAND.slate700, 0.4),
-                  border: `1px solid ${selected ? BRAND.emerald : alpha(BRAND.slate400, 0.2)}`,
-                  color: selected ? BRAND.emerald : BRAND.slate400,
+                  background: selected
+                    ? alpha(BRAND.emerald, 0.15)
+                    : isDark ? alpha(BRAND.slate700, 0.4) : alpha(BRAND.slate100, 0.9),
+                  border: `1px solid ${selected ? BRAND.emerald : theme.palette.divider}`,
+                  color: selected ? BRAND.emerald : theme.palette.text.secondary,
                   fontWeight: selected ? 600 : 400,
                   transition: 'all 0.2s',
                 }}
@@ -243,11 +247,11 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ onComplete }) => {
           <Step key={label}>
             <StepLabel
               sx={{
-                '& .MuiStepLabel-label': { color: BRAND.slate400, fontSize: '0.78rem' },
-                '& .MuiStepLabel-label.Mui-active': { color: BRAND.cyan },
+                '& .MuiStepLabel-label': { color: 'text.secondary', fontSize: '0.78rem' },
+                '& .MuiStepLabel-label.Mui-active': { color: 'primary.main' },
                 '& .MuiStepLabel-label.Mui-completed': { color: BRAND.emerald },
-                '& .MuiStepIcon-root': { color: BRAND.slate700 },
-                '& .MuiStepIcon-root.Mui-active': { color: BRAND.cyan },
+                '& .MuiStepIcon-root': { color: isDark ? BRAND.slate700 : BRAND.slate300 },
+                '& .MuiStepIcon-root.Mui-active': { color: 'primary.main' },
                 '& .MuiStepIcon-root.Mui-completed': { color: BRAND.emerald },
               }}
             >

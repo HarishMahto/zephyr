@@ -74,7 +74,7 @@ const AQIGauge: React.FC<{ aqi: number; color: string }> = ({ aqi, color }) => {
         >
           <CountUp end={aqi} duration={1.5} />
         </Typography>
-        <Typography variant="caption" sx={{ color: BRAND.slate400, fontSize: '0.65rem', display: 'block' }}>
+        <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.65rem', display: 'block' }}>
           AQI
         </Typography>
       </Box>
@@ -102,7 +102,7 @@ const PollutantRow: React.FC<{
             <Typography
               variant="caption"
               sx={{
-                color: BRAND.slate400, fontWeight: 600,
+                color: 'text.secondary', fontWeight: 600,
                 fontSize: '0.78rem', cursor: 'default',
               }}
               dangerouslySetInnerHTML={{ __html: label }}
@@ -213,8 +213,8 @@ const AQICard: React.FC<AQICardProps> = ({ cityOverride }) => {
                 </Typography>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                <AccessTime sx={{ fontSize: 13, color: BRAND.slate600 }} />
-                <Typography variant="caption" sx={{ color: BRAND.slate600, fontSize: '0.68rem' }}>
+                <AccessTime sx={{ fontSize: 13, color: 'text.secondary' }} />
+                <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem' }}>
                   {formatDistanceToNow(new Date(mockData.timestamp), { addSuffix: true })}
                 </Typography>
               </Box>
@@ -224,14 +224,14 @@ const AQICard: React.FC<AQICardProps> = ({ cityOverride }) => {
                 <Chip
                   label="Updating..."
                   size="small"
-                  sx={{ fontSize: '0.65rem', height: 20, background: alpha(BRAND.cyan, 0.1), color: BRAND.cyan }}
+                  sx={{ fontSize: '0.65rem', height: 20, background: alpha(BRAND.cyan, 0.1), color: 'primary.main' }}
                 />
               )}
               <Tooltip title="Refresh AQI">
                 <IconButton
                   size="small"
                   onClick={() => loadAQI(mockData.city)}
-                  sx={{ color: BRAND.slate400, '&:hover': { color: BRAND.cyan } }}
+                  sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main' } }}
                   aria-label="Refresh air quality data"
                 >
                   <Refresh fontSize="small" />
@@ -269,7 +269,7 @@ const AQICard: React.FC<AQICardProps> = ({ cityOverride }) => {
             </Box>
             <Typography
               variant="body2"
-              sx={{ color: BRAND.slate400, mt: 1.5, lineHeight: 1.6, fontSize: '0.82rem' }}
+              sx={{ color: 'text.secondary', mt: 1.5, lineHeight: 1.6, fontSize: '0.82rem' }}
             >
               {mockLevel.description}
             </Typography>
@@ -278,8 +278,8 @@ const AQICard: React.FC<AQICardProps> = ({ cityOverride }) => {
           {/* Dominant pollutant */}
           <Box sx={{ mb: 3 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 2 }}>
-              <Air sx={{ fontSize: 16, color: BRAND.slate400 }} />
-              <Typography variant="caption" sx={{ color: BRAND.slate400, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '0.7rem' }}>
+              <Air sx={{ fontSize: 16, color: 'text.secondary' }} />
+              <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '0.7rem' }}>
                 Pollutants
               </Typography>
             </Box>

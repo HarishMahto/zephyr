@@ -118,7 +118,7 @@ const TipCard: React.FC<TipCardProps> = ({ tip, index = 0 }) => {
               </Typography>
             </Box>
             {tip.co2Saved && (
-              <Typography variant="caption" sx={{ color: BRAND.slate400, fontSize: '0.7rem', mt: 0.3, display: 'block' }}>
+              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.7rem', mt: 0.3, display: 'block' }}>
                 Saves ~{tip.co2Saved}g CO₂ per day
               </Typography>
             )}
@@ -134,8 +134,8 @@ const TipCard: React.FC<TipCardProps> = ({ tip, index = 0 }) => {
                 sx={{
                   height: 18,
                   fontSize: '0.65rem',
-                  background: alpha(BRAND.slate700, 0.5),
-                  color: BRAND.slate400,
+                  background: 'action.hover',
+                  color: 'text.secondary',
                   border: 'none',
                 }}
               />

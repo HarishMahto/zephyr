@@ -155,7 +155,7 @@ const MessageBubble: React.FC<{ message: Message }> = ({ message }) => {
               opacity: 0.6,
             }}
           >
-            <Typography variant="caption" sx={{ color: BRAND.slate400, fontSize: '0.7rem' }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.7rem' }}>
               {formatDistanceToNow(new Date(message.timestamp), { addSuffix: true })}
             </Typography>
             {!isUser && !message.isStreaming && (
@@ -163,7 +163,7 @@ const MessageBubble: React.FC<{ message: Message }> = ({ message }) => {
                 <IconButton
                   size="small"
                   onClick={handleCopy}
-                  sx={{ p: 0.3, color: BRAND.slate400, '&:hover': { color: BRAND.cyan } }}
+                  sx={{ p: 0.3, color: 'text.secondary', '&:hover': { color: 'primary.main' } }}
                   aria-label="Copy message"
                 >
                   <ContentCopy sx={{ fontSize: 12 }} />
@@ -305,7 +305,7 @@ const ChatWindow: React.FC = () => {
             <IconButton
               onClick={clearChat}
               size="small"
-              sx={{ color: BRAND.slate400, '&:hover': { color: BRAND.rose } }}
+              sx={{ color: 'text.secondary', '&:hover': { color: BRAND.rose } }}
               aria-label="Clear chat"
             >
               <DeleteOutline fontSize="small" />
@@ -456,7 +456,7 @@ const ChatWindow: React.FC = () => {
                   height: 48,
                   background: inputValue.trim() && !isLoading
                     ? 'linear-gradient(135deg, #06B6D4, #3B82F6)'
-                    : alpha(BRAND.slate700, 0.5),
+                    : 'action.disabledBackground',
                   borderRadius: '14px',
                   transition: 'all 0.2s',
                   flexShrink: 0,
@@ -470,13 +470,13 @@ const ChatWindow: React.FC = () => {
                 {isLoading ? (
                   <CircularProgress size={18} sx={{ color: BRAND.cyan }} />
                 ) : (
-                  <Send sx={{ fontSize: 20, color: inputValue.trim() ? '#000' : BRAND.slate400 }} />
+                  <Send sx={{ fontSize: 20, color: inputValue.trim() ? '#FFFFFF' : theme.palette.text.secondary }} />
                 )}
               </IconButton>
             </span>
           </Tooltip>
         </Box>
-        <Typography variant="caption" sx={{ color: BRAND.slate600, mt: 1, display: 'block', textAlign: 'center' }}>
+        <Typography variant="caption" sx={{ color: 'text.secondary', mt: 1, display: 'block', textAlign: 'center' }}>
           Press Enter to send · Shift+Enter for new line · Powered by Google Gemini
         </Typography>
       </Box>

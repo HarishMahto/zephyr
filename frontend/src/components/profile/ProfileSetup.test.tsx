@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
-import zephyrTheme from '@/theme/zephyrTheme';
+import zephyrTheme, { getZephyrTheme } from '@/theme/zephyrTheme';
 import ProfileSetup from './ProfileSetup';
 import { useProfileStore } from '@/store/profileStore';
 
@@ -46,9 +46,9 @@ describe('ProfileSetup', () => {
     expect(useProfileStore.getState().profile?.commuteType).toBe('bike');
   });
 
-  it('allows navigating back', () => {
+  it('allows navigating back and renders in light mode', () => {
     render(
-      <ThemeProvider theme={zephyrTheme}>
+      <ThemeProvider theme={getZephyrTheme('light')}>
         <ProfileSetup />
       </ThemeProvider>,
     );

@@ -70,7 +70,7 @@ const StatCard: React.FC<StatCardProps> = ({ value, suffix, label, color }) => (
         </span>
         <span style={{ color, fontSize: '1.5rem' }}>{suffix}</span>
       </Typography>
-      <Typography variant="body2" sx={{ color: BRAND.slate400, mt: 0.5 }}>{label}</Typography>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>{label}</Typography>
     </Box>
   </motion.div>
 );
@@ -236,7 +236,7 @@ const HomePage: React.FC = () => {
                 >
                   <Typography
                     variant="h5"
-                    sx={{ color: BRAND.slate400, mb: 4, fontWeight: 400, lineHeight: 1.6, fontSize: { xs: '1rem', md: '1.2rem' } }}
+                    sx={{ color: 'text.secondary', mb: 4, fontWeight: 400, lineHeight: 1.6, fontSize: { xs: '1rem', md: '1.2rem' } }}
                   >
                     Your AI guardian against winter smog and urban air pollution —
                     personalized{' '}
@@ -470,7 +470,7 @@ const HomePage: React.FC = () => {
                 Everything you need to{' '}
                 <span className="gradient-text">stay protected</span>
               </Typography>
-              <Typography variant="body1" sx={{ color: BRAND.slate400, maxWidth: 560, mx: 'auto', lineHeight: 1.8 }}>
+              <Typography variant="body1" sx={{ color: 'text.secondary', maxWidth: 560, mx: 'auto', lineHeight: 1.8 }}>
                 Zephyr combines real-time air quality data with Gemini AI to deliver
                 hyper-personalized guidance for every family.
               </Typography>
@@ -546,7 +546,7 @@ const HomePage: React.FC = () => {
               Ready to breathe{' '}
               <span className="gradient-text">better today?</span>
             </Typography>
-            <Typography variant="body1" sx={{ color: BRAND.slate400, mb: 5, lineHeight: 1.8 }}>
+            <Typography variant="body1" sx={{ color: 'text.secondary', mb: 5, lineHeight: 1.8 }}>
               Set up your family profile and get your first personalized air quality report
               in under 2 minutes. It&apos;s free, no account required.
             </Typography>
