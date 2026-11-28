@@ -37,22 +37,28 @@ jest.mock('framer-motion', () => {
   };
 });
 
-jest.mock('leaflet.heat', () => ({}));
-
-jest.mock('leaflet', () => {
-  const mockLayer = { addTo: jest.fn().mockReturnThis() };
-  return {
-    __esModule: true,
-    default: {
-      heatLayer: jest.fn(() => mockLayer),
+jest.mock('leaflet', () => ({
+  __esModule: true,
+  default: {
+    DomUtil: {
+      create: (tag: string) => document.createElement(tag),
+      setPosition: jest.fn(),
     },
-    heatLayer: jest.fn(() => mockLayer),
-  };
-});
+  },
+}));
 
 jest.mock('react-leaflet', () => {
   const React = require('react');
-  const mockMap = { removeLayer: jest.fn() };
+  const overlayPane = document.createElement('div');
+  const mockMap = {
+    getPanes: () => ({ overlayPane }),
+    getSize: () => ({ x: 400, y: 400 }),
+    getZoom: () => 5,
+    containerPointToLayerPoint: () => ({ x: 0, y: 0 }),
+    latLngToContainerPoint: () => ({ x: 200, y: 200 }),
+    on: jest.fn(),
+    off: jest.fn(),
+  };
   return {
     MapContainer: ({ children }: { children: React.ReactNode }) =>
       React.createElement('div', { 'data-testid': 'leaflet-map' }, children),

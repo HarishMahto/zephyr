@@ -6,7 +6,6 @@ import {
 import { Map as MapIcon, Layers, LocationOn, WifiTethering } from '@mui/icons-material';
 import { MapContainer, TileLayer, CircleMarker, Tooltip as LeafletTooltip, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import 'leaflet.heat';
 import { alpha } from '@mui/material/styles';
 import { BRAND } from '@/theme/zephyrTheme';
 import { getAQILevel } from '@/constants/aqi';
@@ -24,7 +23,7 @@ const DEFAULT_INDIA_POINTS: HeatmapPoint[] = [
   { city: 'Chennai', lat: 13.0827, lon: 80.2707, aqi: 64, pm25: 21, pm10: 46 },
 ];
 
-// ── Leaflet Heat Layer Bridge ─────────────────────────────────────────────────
+// ── Native Leaflet Canvas AQI Heatmap Overlay ─────────────────────────────────
 const HeatmapOverlay: React.FC<{ points: HeatmapPoint[]; visible: boolean }> = ({
   points,
   visible,
@@ -34,27 +33,50 @@ const HeatmapOverlay: React.FC<{ points: HeatmapPoint[]; visible: boolean }> = (
   useEffect(() => {
     if (!visible || points.length === 0) return;
 
-    const heatData: [number, number, number][] = points.map((p) => [
-      p.lat,
-      p.lon,
-      Math.min(Math.max(p.aqi / 220, 0.2), 1.0),
-    ]);
+    const pane = map.getPanes?.().overlayPane;
+    if (!pane) return;
 
-    const layer = L.heatLayer(heatData, {
-      radius: 42,
-      blur: 28,
-      maxZoom: 8,
-      gradient: {
-        0.2: '#22C55E',
-        0.45: '#EAB308',
-        0.65: '#F97316',
-        0.85: '#EF4444',
-        1.0: '#A855F7',
-      },
-    }).addTo(map);
+    const canvas = L.DomUtil.create('canvas', 'leaflet-zoom-animated') as HTMLCanvasElement;
+    canvas.style.pointerEvents = 'none';
+    pane.appendChild(canvas);
+
+    const draw = () => {
+      const size = map.getSize();
+      canvas.width = size.x;
+      canvas.height = size.y;
+      const topLeft = map.containerPointToLayerPoint([0, 0]);
+      L.DomUtil.setPosition(canvas, topLeft);
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0, 0, size.x, size.y);
+
+      const zoom = map.getZoom();
+      const radius = Math.max(32, Math.min(90, zoom * 10));
+
+      points.forEach((p) => {
+        const pt = map.latLngToContainerPoint([p.lat, p.lon]);
+        const lvl = getAQILevel(p.aqi);
+        const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, radius);
+        grad.addColorStop(0, alpha(lvl.color, 0.58));
+        grad.addColorStop(0.5, alpha(lvl.color, 0.25));
+        grad.addColorStop(1, alpha(lvl.color, 0));
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    };
+
+    draw();
+    map.on('moveend zoomend resize', draw);
 
     return () => {
-      map.removeLayer(layer);
+      map.off('moveend zoomend resize', draw);
+      if (canvas.parentNode === pane) {
+        pane.removeChild(canvas);
+      }
     };
   }, [map, points, visible]);
 
