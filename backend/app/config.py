@@ -5,6 +5,7 @@ from typing import List
 class Settings(BaseSettings):
     GEMINI_API_KEY: str = ""
     WAQI_API_TOKEN: str = ""
+    GOOGLE_MAPS_API_KEY: str = ""
     FRONTEND_URL: str = "http://localhost:5173"
     ENVIRONMENT: str = "development"
     RATE_LIMIT_PER_MINUTE: int = 10

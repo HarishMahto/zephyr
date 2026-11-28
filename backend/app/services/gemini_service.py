@@ -1,6 +1,6 @@
-"""Gemini multi-turn chat service."""
+"""Gemini multi-turn chat service with Google Search Grounding."""
 import os
-from typing import Dict, List
+from typing import Any, Dict, List, Tuple
 from google import genai
 from google.genai import types as genai_types
 
@@ -26,20 +26,49 @@ class GeminiService:
     def _save_history(
         self, session_id: str, history: List[genai_types.Content]
     ) -> None:
-        # Keep only the last MAX_HISTORY messages
         self._sessions[session_id] = history[-self.MAX_HISTORY:]
 
-    def chat(
+    @staticmethod
+    def _extract_sources(response: object) -> List[Dict[str, str]]:
+        """Extract Google Search grounding citations from response metadata."""
+        sources: List[Dict[str, str]] = []
+        try:
+            candidates = getattr(response, "candidates", None) or []
+            if not candidates:
+                return sources
+            metadata = getattr(candidates[0], "grounding_metadata", None)
+            chunks = getattr(metadata, "grounding_chunks", None) or []
+            seen: set[str] = set()
+            for chunk in chunks:
+                web = getattr(chunk, "web", None)
+                if web and getattr(web, "uri", None) and web.uri not in seen:
+                    seen.add(web.uri)
+                    sources.append({
+                        "title": getattr(web, "title", None) or web.uri,
+                        "url": web.uri,
+                    })
+        except Exception:
+            return []
+        return sources[:4]
+
+    def chat_with_sources(
         self,
         session_id: str,
         message: str,
         city: str | None = None,
         aqi: int | None = None,
         user_profile: dict | None = None,
-    ) -> str:
-        """Send a message and return the AI reply."""
+        use_search: bool = True,
+    ) -> Tuple[str, List[Dict[str, str]]]:
+        """Send a message with optional Google Search grounding and return reply + sources."""
         system_prompt = build_system_prompt(city=city, aqi=aqi, user_profile=user_profile)
         history = self._get_history(session_id)
+
+        tools: List[Any] | None = (
+            [genai_types.Tool(google_search=genai_types.GoogleSearch())]
+            if use_search
+            else None
+        )
 
         response = self._client.models.generate_content(
             model=self.MODEL,
@@ -54,6 +83,7 @@ class GeminiService:
                 system_instruction=system_prompt,
                 temperature=0.7,
                 max_output_tokens=1024,
+                tools=tools,
                 safety_settings=[
                     genai_types.SafetySetting(
                         category=genai_types.HarmCategory.HARM_CATEGORY_HARASSMENT,
@@ -63,9 +93,9 @@ class GeminiService:
             ),
         )
 
-        reply_text: str = response.text or ""
+        reply_text: str = getattr(response, "text", None) or ""
+        sources = self._extract_sources(response) if use_search else []
 
-        # Update session history
         updated_history = [
             *history,
             genai_types.Content(
@@ -78,6 +108,26 @@ class GeminiService:
             ),
         ]
         self._save_history(session_id, updated_history)
+        return reply_text, sources
+
+    def chat(
+        self,
+        session_id: str,
+        message: str,
+        city: str | None = None,
+        aqi: int | None = None,
+        user_profile: dict | None = None,
+        use_search: bool = False,
+    ) -> str:
+        """Send a message and return the AI reply text."""
+        reply_text, _ = self.chat_with_sources(
+            session_id=session_id,
+            message=message,
+            city=city,
+            aqi=aqi,
+            user_profile=user_profile,
+            use_search=use_search,
+        )
         return reply_text
 
     def clear_session(self, session_id: str) -> None:

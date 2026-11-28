@@ -5,7 +5,7 @@ import {
 } from '@mui/material';
 import {
   Send, DeleteOutline, Air, Person, ContentCopy,
-  SmartToy, WbSunny, Home, DirectionsBus, Masks, Spa,
+  SmartToy, WbSunny, Home, DirectionsBus, Masks, Spa, Public,
 } from '@mui/icons-material';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useChatStore } from '@/store/chatStore';
@@ -103,17 +103,44 @@ const MessageBubble: React.FC<{ message: Message }> = ({ message }) => {
             {message.isStreaming ? (
               <TypingIndicator />
             ) : (
-              <Typography
-                variant="body2"
-                sx={{
-                  color: isUser ? '#FFFFFF' : theme.palette.text.primary,
-                  lineHeight: 1.75,
-                  whiteSpace: 'pre-wrap',
-                  wordBreak: 'break-word',
-                }}
-              >
-                {message.text}
-              </Typography>
+              <>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: isUser ? '#FFFFFF' : theme.palette.text.primary,
+                    lineHeight: 1.75,
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-word',
+                  }}
+                >
+                  {message.text}
+                </Typography>
+                {!isUser && message.sources && message.sources.length > 0 && (
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1.5, pt: 1, borderTop: `1px solid ${theme.palette.divider}` }}>
+                    {message.sources.map((src) => (
+                      <Chip
+                        key={src.url}
+                        component="a"
+                        href={src.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        clickable
+                        size="small"
+                        icon={<Public sx={{ fontSize: '12px !important' }} />}
+                        label={src.title}
+                        sx={{
+                          height: 22,
+                          fontSize: '0.68rem',
+                          maxWidth: 200,
+                          background: alpha(theme.palette.primary.main, 0.1),
+                          color: theme.palette.primary.main,
+                          border: `1px solid ${alpha(theme.palette.primary.main, 0.25)}`,
+                        }}
+                      />
+                    ))}
+                  </Box>
+                )}
+              </>
             )}
           </Box>
 

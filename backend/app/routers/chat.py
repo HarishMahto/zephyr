@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.schemas.chat import ChatRequest, ChatResponse
+from app.schemas.chat import ChatRequest, ChatResponse, GroundingSource
 from app.services.gemini_service import GeminiService
 from app.dependencies import get_gemini_service
 
@@ -13,18 +13,23 @@ def send_message(
     gemini: GeminiService = Depends(get_gemini_service),
 ) -> ChatResponse:
     """
-    Send a message to Zephyr and receive an AI-generated response.
-    Maintains conversation history per sessionId.
+    Send a message to Zephyr and receive an AI-generated response
+    with Google Search grounding sources when available.
     """
     try:
-        reply = gemini.chat(
+        reply, sources = gemini.chat_with_sources(
             session_id=request.sessionId,
             message=request.message,
             city=request.city,
             aqi=request.currentAQI,
             user_profile=request.userProfile,
+            use_search=True,
         )
-        return ChatResponse(reply=reply, sessionId=request.sessionId)
+        return ChatResponse(
+            reply=reply,
+            sessionId=request.sessionId,
+            sources=[GroundingSource(**s) for s in sources],
+        )
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,

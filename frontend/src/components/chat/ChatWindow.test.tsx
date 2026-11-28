@@ -67,7 +67,13 @@ describe('ChatWindow', () => {
     useChatStore.setState({
       messages: [
         { id: '1', sender: 'user', text: 'Hi', timestamp: new Date() },
-        { id: '2', sender: 'assistant', text: 'Hello! Stay safe.', timestamp: new Date() },
+        {
+          id: '2',
+          sender: 'assistant',
+          text: 'Hello! Stay safe.',
+          timestamp: new Date(),
+          sources: [{ title: 'WHO Air Quality', url: 'https://www.who.int' }],
+        },
         { id: '3', sender: 'assistant', text: '', timestamp: new Date(), isStreaming: true },
       ],
     });
@@ -81,6 +87,7 @@ describe('ChatWindow', () => {
     expect(screen.getByText('AQI 180 · Delhi')).toBeInTheDocument();
     expect(screen.getByText('Hi')).toBeInTheDocument();
     expect(screen.getByText('Hello! Stay safe.')).toBeInTheDocument();
+    expect(screen.getByText('WHO Air Quality')).toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText('Copy message'));
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('Hello! Stay safe.');

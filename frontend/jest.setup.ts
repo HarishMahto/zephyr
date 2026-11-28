@@ -2,6 +2,7 @@ import '@testing-library/jest-dom';
 
 jest.mock('@/config/env', () => ({
   API_BASE_URL: '/api',
+  GOOGLE_MAPS_API_KEY: '',
 }));
 
 jest.mock('framer-motion', () => {

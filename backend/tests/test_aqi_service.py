@@ -134,3 +134,39 @@ def test_fetch_india_heatmap_live_cache_and_fallback():
         res_fb = service.fetch_india_heatmap()
         assert res_fb.source == "baseline-fallback"
         assert len(res_fb.points) == 24
+
+
+def test_fetch_google_aqi_when_key_set():
+    """AQIService uses Google Air Quality API when GOOGLE_MAPS_API_KEY is configured."""
+    google_resp = MagicMock()
+    google_resp.json.return_value = {
+        "indexes": [{"aqi": 145, "dominantPollutant": "pm25"}],
+        "pollutants": [{"code": "pm25", "concentration": {"value": 54.2}}],
+    }
+    weather_resp = MagicMock()
+    weather_resp.json.return_value = {
+        "current": {
+            "temperature_2m": 20.0,
+            "relative_humidity_2m": 55,
+            "wind_speed_10m": 5.0,
+            "weather_code": 0,
+            "uv_index": 4.0,
+        },
+        "daily": {"uv_index_max": [5.0]},
+    }
+
+    with (
+        patch("app.services.aqi_service.settings.GOOGLE_MAPS_API_KEY", "test-gmaps-key"),
+        patch("app.services.aqi_service.httpx.Client") as mock_http_cls,
+    ):
+        mock_http = MagicMock()
+        mock_http.__enter__.return_value = mock_http
+        mock_http.post.return_value = google_resp
+        mock_http.get.return_value = weather_resp
+        mock_http_cls.return_value = mock_http
+
+        service = AQIService()
+        result = service.fetch("Delhi")
+        assert result.aqi == 145
+        assert result.station == "Google Air Quality API"
+        assert result.pollutants["pm25"] == 54.2

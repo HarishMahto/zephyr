@@ -1,10 +1,16 @@
 // Chat types
+export interface GroundingSource {
+  title: string;
+  url: string;
+}
+
 export interface Message {
   id: string;
   sender: 'user' | 'assistant';
   text: string;
   timestamp: Date;
   isStreaming?: boolean;
+  sources?: GroundingSource[];
 }
 
 export interface ChatRequest {
@@ -18,6 +24,7 @@ export interface ChatRequest {
 export interface ChatResponse {
   reply: string;
   sessionId: string;
+  sources?: GroundingSource[];
 }
 
 // AQI types

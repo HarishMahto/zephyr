@@ -10,6 +10,7 @@ import { alpha } from '@mui/material/styles';
 import { BRAND } from '@/theme/zephyrTheme';
 import { getAQILevel } from '@/constants/aqi';
 import { fetchIndiaHeatmap } from '@/services/api';
+import { GOOGLE_MAPS_API_KEY } from '@/config/env';
 import type { FamilyMember, HeatmapPoint } from '@/types';
 
 const DEFAULT_INDIA_POINTS: HeatmapPoint[] = [
@@ -201,7 +202,14 @@ const IndiaAQIMap: React.FC<IndiaAQIMapProps> = ({
               url={tileUrl}
             />
 
-            <HeatmapOverlay points={heatPoints} visible={showHeatmap} />
+            {showHeatmap && GOOGLE_MAPS_API_KEY ? (
+              <TileLayer
+                url={`https://airquality.googleapis.com/v1/mapTypes/US_AQI/heatmapTiles/{z}/{x}/{y}?key=${GOOGLE_MAPS_API_KEY}`}
+                opacity={0.65}
+              />
+            ) : (
+              <HeatmapOverlay points={heatPoints} visible={showHeatmap} />
+            )}
 
             {/* Live Open-Meteo Station Dots */}
             {heatPoints.map((pt) => {

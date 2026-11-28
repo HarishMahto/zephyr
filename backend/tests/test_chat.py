@@ -46,7 +46,7 @@ def test_chat_message_too_long_fails(client):
 
 def test_chat_gemini_error_returns_503(client, mock_gemini):
     """Gemini service error returns 503."""
-    mock_gemini.chat.side_effect = RuntimeError("Gemini API quota exceeded")
+    mock_gemini.chat_with_sources.side_effect = RuntimeError("Gemini API quota exceeded")
     response = client.post("/api/chat/message", json={
         "message": "Test message",
         "sessionId": "session_error",

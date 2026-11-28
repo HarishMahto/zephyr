@@ -1,5 +1,10 @@
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import List, Optional
+
+
+class GroundingSource(BaseModel):
+    title: str
+    url: str
 
 
 class ChatRequest(BaseModel):
@@ -13,3 +18,4 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     reply: str
     sessionId: str
+    sources: List[GroundingSource] = []

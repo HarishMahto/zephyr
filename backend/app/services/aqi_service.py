@@ -180,7 +180,11 @@ class AQIService:
         )
 
         try:
-            data = self._fetch_waqi(city, coords)
+            data = (
+                self._fetch_google_aqi(city, coords)
+                if settings.GOOGLE_MAPS_API_KEY
+                else self._fetch_waqi(city, coords)
+            )
         except Exception:
             data = self._fetch_open_meteo(city, coords)
 
@@ -192,6 +196,42 @@ class AQIService:
 
         self._store(cache_key, data)
         return data
+
+    def _fetch_google_aqi(self, city: str, coords: Tuple[float, float]) -> AQIData:
+        """Fetch real-time AQI from Google Maps Platform Air Quality API."""
+        url = (
+            "https://airquality.googleapis.com/v1/currentConditions:lookup"
+            f"?key={settings.GOOGLE_MAPS_API_KEY}"
+        )
+        payload = {
+            "location": {"latitude": coords[0], "longitude": coords[1]},
+            "extraComputations": ["POLLUTANT_CONCENTRATION", "LOCAL_AQI"],
+        }
+        with httpx.Client(timeout=10) as client:
+            resp = client.post(url, json=payload)
+            resp.raise_for_status()
+            body = resp.json()
+
+        indexes = body.get("indexes", [])
+        aqi_val = int(indexes[0].get("aqi", 100)) if indexes else 100
+        dominant = indexes[0].get("dominantPollutant", "pm25") if indexes else "pm25"
+
+        pollutants: dict[str, float] = {}
+        for pol in body.get("pollutants", []):
+            code = pol.get("code", "").lower()
+            conc = pol.get("concentration", {}).get("value")
+            if code and conc is not None:
+                pollutants[code] = float(conc)
+
+        return AQIData(
+            city=city.title(),
+            aqi=aqi_val,
+            dominantPollutant=dominant,
+            timestamp=datetime.now(timezone.utc).isoformat(),
+            pollutants=pollutants,
+            station="Google Air Quality API",
+            coordinates={"lat": coords[0], "lon": coords[1]},
+        )
 
     def _fetch_waqi(self, city: str, coords: Tuple[float, float]) -> AQIData:
         token = settings.WAQI_API_TOKEN
