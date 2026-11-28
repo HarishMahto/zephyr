@@ -20,11 +20,11 @@
     },
     {
       "src": "^/(assets/.*|weather/.*|favicon\\.svg|logo\\.jpg|manifest\\.json|robots\\.txt)$",
-      "dest": "/frontend/dist/$1"
+      "dest": "/$1"
     },
     {
       "src": "/(.*)",
-      "dest": "/frontend/dist/index.html"
+      "dest": "/index.html"
     }
   ]
 }
