@@ -19,7 +19,6 @@ describe('Navbar', () => {
     expect(screen.getByText('Zephyr')).toBeInTheDocument();
     expect(screen.getByText('Home')).toBeInTheDocument();
     expect(screen.getByText('Dashboard')).toBeInTheDocument();
-    expect(screen.getByText('AI Chat')).toBeInTheDocument();
     expect(screen.getByText('About')).toBeInTheDocument();
     expect(screen.getByText('Ask Zephyr')).toBeInTheDocument();
   });
@@ -36,6 +35,11 @@ describe('Navbar', () => {
     // Click a link inside the drawer to close it
     const homeLinks = screen.getAllByText('Home');
     fireEvent.click(homeLinks[homeLinks.length - 1]);
+
+    // Re-open and click mobile Ask Zephyr button to close drawer
+    fireEvent.click(menuBtn);
+    const askBtns = screen.getAllByText('Ask Zephyr');
+    fireEvent.click(askBtns[askBtns.length - 1]);
 
     // Re-open and close via Drawer Close button
     fireEvent.click(menuBtn);

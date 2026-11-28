@@ -27,31 +27,39 @@ const AQI_ICONS: Record<string, React.ReactNode> = {
 };
 
 // ── AQI Gauge ─────────────────────────────────────────────────────────────────
-const AQIGauge: React.FC<{ aqi: number; color: string }> = ({ aqi, color }) => {
+const AQIGauge: React.FC<{ aqi: number; color: string; compact?: boolean }> = ({
+  aqi,
+  color,
+  compact = false,
+}) => {
+  const size = compact ? 108 : 160;
+  const center = size / 2;
+  const r = compact ? 42 : 54;
+  const strokeW = compact ? 9 : 12;
   const pct = Math.min((aqi / 500) * 100, 100);
-  const circumference = 2 * Math.PI * 54;
+  const circumference = 2 * Math.PI * r;
   const offset = circumference - (pct / 100) * circumference;
 
   return (
     <Box
-      sx={{ position: 'relative', width: 160, height: 160, mx: 'auto' }}
+      sx={{ position: 'relative', width: size, height: size, mx: 'auto' }}
       role="img"
       aria-label={`AQI gauge: ${aqi}`}
     >
-      <svg width="160" height="160" style={{ transform: 'rotate(-90deg)' }}>
+      <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
         {/* Track */}
         <circle
-          cx="80" cy="80" r="54"
+          cx={center} cy={center} r={r}
           fill="none"
           stroke="rgba(148,163,184,0.1)"
-          strokeWidth="12"
+          strokeWidth={strokeW}
         />
         {/* Progress */}
         <motion.circle
-          cx="80" cy="80" r="54"
+          cx={center} cy={center} r={r}
           fill="none"
           stroke={color}
-          strokeWidth="12"
+          strokeWidth={strokeW}
           strokeLinecap="round"
           strokeDasharray={circumference}
           initial={{ strokeDashoffset: circumference }}
@@ -69,7 +77,7 @@ const AQIGauge: React.FC<{ aqi: number; color: string }> = ({ aqi, color }) => {
         }}
       >
         <Typography
-          variant="h3"
+          variant={compact ? 'h4' : 'h3'}
           sx={{ fontWeight: 800, color, lineHeight: 1, fontFamily: '"Plus Jakarta Sans"' }}
         >
           <CountUp end={aqi} duration={1.5} />
@@ -141,9 +149,10 @@ const PollutantRow: React.FC<{
 // ── Main AQICard ──────────────────────────────────────────────────────────────
 interface AQICardProps {
   cityOverride?: string;
+  compact?: boolean;
 }
 
-const AQICard: React.FC<AQICardProps> = ({ cityOverride }) => {
+const AQICard: React.FC<AQICardProps> = ({ cityOverride, compact = false }) => {
   const { data, isLoading, error, loadAQI } = useAQIStore();
   const { profile } = useProfileStore();
 
@@ -202,9 +211,9 @@ const AQICard: React.FC<AQICardProps> = ({ cityOverride }) => {
           boxShadow: `0 0 40px ${alpha(mockLevel.color, 0.1)}`,
         }}
       >
-        <CardContent sx={{ p: 3 }}>
+        <CardContent sx={{ p: compact ? 2 : 3 }}>
           {/* Header */}
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: compact ? 1.5 : 3 }}>
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.5 }}>
                 <LocationOn sx={{ fontSize: 16, color: BRAND.cyan }} />
@@ -241,17 +250,17 @@ const AQICard: React.FC<AQICardProps> = ({ cityOverride }) => {
           </Box>
 
           {/* Gauge */}
-          <AQIGauge aqi={mockData.aqi} color={mockLevel.color} />
+          <AQIGauge aqi={mockData.aqi} color={mockLevel.color} compact={compact} />
 
           {/* Level badge */}
-          <Box sx={{ textAlign: 'center', mt: 2.5, mb: 3 }}>
+          <Box sx={{ textAlign: 'center', mt: compact ? 1.5 : 2.5, mb: compact ? 1.5 : 3 }}>
             <Box
               sx={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 1,
-                px: 2.5,
-                py: 1,
+                px: compact ? 2 : 2.5,
+                py: compact ? 0.5 : 1,
                 borderRadius: '999px',
                 background: mockLevel.bg,
                 border: `1px solid ${mockLevel.border}`,
@@ -262,29 +271,33 @@ const AQICard: React.FC<AQICardProps> = ({ cityOverride }) => {
               </Box>
               <Typography
                 variant="subtitle2"
-                sx={{ color: mockLevel.color, fontWeight: 700, fontSize: '0.9rem' }}
+                sx={{ color: mockLevel.color, fontWeight: 700, fontSize: compact ? '0.82rem' : '0.9rem' }}
               >
                 {mockLevel.label}
               </Typography>
             </Box>
-            <Typography
-              variant="body2"
-              sx={{ color: 'text.secondary', mt: 1.5, lineHeight: 1.6, fontSize: '0.82rem' }}
-            >
-              {mockLevel.description}
-            </Typography>
+            {!compact && (
+              <Typography
+                variant="body2"
+                sx={{ color: 'text.secondary', mt: 1.5, lineHeight: 1.6, fontSize: '0.82rem' }}
+              >
+                {mockLevel.description}
+              </Typography>
+            )}
           </Box>
 
           {/* Dominant pollutant */}
-          <Box sx={{ mb: 3 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 2 }}>
+          <Box sx={{ mb: compact ? 1.5 : 3 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: compact ? 1 : 2 }}>
               <Air sx={{ fontSize: 16, color: 'text.secondary' }} />
               <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '0.7rem' }}>
                 Pollutants
               </Typography>
             </Box>
 
-            {Object.entries(mockData.pollutants).map(([key, value], i) => {
+            {Object.entries(mockData.pollutants)
+              .slice(0, compact ? 3 : undefined)
+              .map(([key, value], i) => {
               const meta = POLLUTANTS[key as keyof typeof POLLUTANTS];
               if (!meta || value === undefined) return null;
               return (

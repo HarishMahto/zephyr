@@ -5,7 +5,7 @@ import {
   ListItemText, Box, Chip, Tooltip, useTheme,
 } from '@mui/material';
 import {
-  Home, Chat, Dashboard, Info, Menu as MenuIcon,
+  Home, Dashboard, Info, Menu as MenuIcon,
   Close, WifiTethering, LightMode, DarkMode,
 } from '@mui/icons-material';
 import { Link, useLocation } from 'react-router-dom';
@@ -18,7 +18,6 @@ import { useThemeStore } from '@/store/themeStore';
 const NAV_LINKS = [
   { label: 'Home', path: ROUTES.HOME, icon: <Home /> },
   { label: 'Dashboard', path: ROUTES.DASHBOARD, icon: <Dashboard /> },
-  { label: 'AI Chat', path: ROUTES.CHAT, icon: <Chat /> },
   { label: 'About', path: ROUTES.ABOUT, icon: <Info /> },
 ];
 
@@ -289,6 +288,18 @@ const Navbar: React.FC = () => {
             })}
           </AnimatePresence>
         </List>
+        <Box sx={{ px: 2, pt: 1 }}>
+          <Button
+            component={Link}
+            to={ROUTES.CHAT}
+            onClick={() => setDrawerOpen(false)}
+            variant="contained"
+            fullWidth
+            startIcon={<WifiTethering sx={{ fontSize: '1rem !important' }} />}
+          >
+            Ask Zephyr
+          </Button>
+        </Box>
       </Drawer>
     </>
   );

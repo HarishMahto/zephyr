@@ -15,30 +15,30 @@ const ChatPage: React.FC = () => {
   <Box
     component="main"
     sx={{
-      pt: 8,
-      height: '100vh',
+      pt: 9,
+      pb: 4,
+      minHeight: '100vh',
       display: 'flex',
       flexDirection: 'column',
-      overflow: 'hidden',
     }}
   >
     <Container
       maxWidth="xl"
-      sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', px: { xs: 2, md: 3 }, py: 2 }}
+      sx={{ flex: 1, display: 'flex', flexDirection: 'column', px: { xs: 2, md: 3 }, py: 2 }}
     >
-      <Grid container spacing={2.5} sx={{ flex: 1, minHeight: 0 }}>
+      <Grid container spacing={2.5} sx={{ flex: 1 }}>
         {/* Chat */}
-        <Grid item xs={12} md={8} sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+        <Grid item xs={12} md={8} sx={{ display: 'flex', flexDirection: 'column' }}>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}
+            style={{ display: 'flex', flexDirection: 'column' }}
           >
             <Paper
               sx={{
-                flex: 1,
-                minHeight: 0,
+                height: { xs: '72vh', md: 'calc(100vh - 120px)' },
+                minHeight: 520,
                 display: 'flex',
                 flexDirection: 'column',
                 overflow: 'hidden',
@@ -56,28 +56,28 @@ const ChatPage: React.FC = () => {
           item
           xs={12}
           md={4}
-          sx={{ display: { xs: 'none', md: 'block' }, overflowY: 'auto' }}
+          sx={{ display: { xs: 'none', md: 'block' } }}
         >
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2, duration: 0.4 }}
           >
-            <AQICard />
+            <AQICard compact />
 
             {/* Quick tips */}
             <Box
               sx={{
-                mt: 2,
-                p: 2.5,
-                borderRadius: '20px',
+                mt: 1.5,
+                p: 1.75,
+                borderRadius: '16px',
                 background: isDark ? alpha(BRAND.slate800, 0.6) : alpha('#FFFFFF', 0.85),
                 border: `1px solid ${theme.palette.divider}`,
               }}
             >
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1.5, color: 'text.secondary' }}>
-                <LightbulbOutlined sx={{ fontSize: 15, color: BRAND.amber }} />
-                <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '0.68rem' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1, color: 'text.secondary' }}>
+                <LightbulbOutlined sx={{ fontSize: 14, color: BRAND.amber }} />
+                <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '0.66rem' }}>
                   Quick prompts to try
                 </Typography>
               </Box>
@@ -90,9 +90,9 @@ const ChatPage: React.FC = () => {
                 <Box
                   key={prompt}
                   sx={{
-                    py: 1,
-                    px: 1.5,
-                    mb: 0.75,
+                    py: 0.65,
+                    px: 1.25,
+                    mb: 0.5,
                     borderRadius: '8px',
                     cursor: 'pointer',
                     border: `1px solid ${theme.palette.divider}`,
@@ -104,7 +104,7 @@ const ChatPage: React.FC = () => {
                     },
                   }}
                 >
-                  <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.75rem', display: 'block', lineHeight: 1.4 }}>
+                  <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.73rem', display: 'block', lineHeight: 1.3 }}>
                     {prompt}
                   </Typography>
                 </Box>
