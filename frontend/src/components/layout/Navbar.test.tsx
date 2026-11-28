@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ThemeProvider } from '@mui/material/styles';
-import zephyrTheme from '@/theme/zephyrTheme';
+import zephyrTheme, { getZephyrTheme } from '@/theme/zephyrTheme';
 import Navbar from './Navbar';
 
 describe('Navbar', () => {
@@ -41,5 +41,18 @@ describe('Navbar', () => {
     fireEvent.click(menuBtn);
     const closeIcon = document.querySelector('[data-testid="CloseIcon"]')?.closest('button');
     if (closeIcon) fireEvent.click(closeIcon);
+  });
+
+  it('toggles light and dark color mode and renders light mode', () => {
+    renderNavbar('/');
+    const toggleBtns = screen.getAllByLabelText('Toggle color mode');
+    fireEvent.click(toggleBtns[0]);
+    render(
+      <ThemeProvider theme={getZephyrTheme('light')}>
+        <MemoryRouter initialEntries={['/']}>
+          <Navbar />
+        </MemoryRouter>
+      </ThemeProvider>,
+    );
   });
 });

@@ -30,8 +30,8 @@ describe('ProfileSetup', () => {
 
     // Step 3: Lifestyle
     expect(screen.getByText('Daily commute & heating')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('🚲 Bicycle'));
-    fireEvent.click(screen.getByText('⚡ Electric'));
+    fireEvent.click(screen.getByText('Bicycle'));
+    fireEvent.click(screen.getByText('Electric'));
     fireEvent.click(screen.getByText('Next'));
 
     // Step 4: Concerns (toggle on and off)

@@ -3,7 +3,7 @@ import {
   Box, Container, Grid, Typography, Card, CardContent,
   Button, Tab, Tabs,
 } from '@mui/material';
-import { Dashboard, Air, Lightbulb, Person } from '@mui/icons-material';
+import { Dashboard, Air, Lightbulb, Person, LocationOn, Home } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import AQICard from '@/components/aqi/AQICard';
 import TipCard from '@/components/tips/TipCard';
@@ -125,11 +125,14 @@ const DashboardPage: React.FC = () => {
                   Air Quality Dashboard
                 </Typography>
               </Box>
-              <Typography variant="body2" sx={{ color: BRAND.slate400 }}>
-                📍 {profile?.city} · Family of {profile?.familySize}
-                {profile?.hasChildren && ' · Children'}
-                {profile?.hasElderly && ' · Elderly'}
-              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: 'text.secondary', flexWrap: 'wrap' }}>
+                <LocationOn sx={{ fontSize: 16, color: BRAND.cyan }} />
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                  {profile?.city} · Family of {profile?.familySize}
+                  {profile?.hasChildren && ' · Children'}
+                  {profile?.hasElderly && ' · Elderly'}
+                </Typography>
+              </Box>
             </Box>
             <Box sx={{ display: 'flex', gap: 1 }}>
               <Button
@@ -208,9 +211,12 @@ const DashboardPage: React.FC = () => {
                 >
                   <Card>
                     <CardContent sx={{ p: 3 }}>
-                      <Typography variant="h6" sx={{ fontWeight: 700, mb: 3 }}>
-                        🏠 Complete Indoor Air Quality Guide
-                      </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
+                        <Home sx={{ color: BRAND.cyan }} />
+                        <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                          Complete Indoor Air Quality Guide
+                        </Typography>
+                      </Box>
                       {[
                         {
                           step: '1', title: 'Air Purifier Placement',

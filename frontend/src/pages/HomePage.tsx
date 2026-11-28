@@ -1,13 +1,14 @@
 import React, { useRef } from 'react';
 import {
   Box, Typography, Button, Container, Grid, Card,
-  CardContent, Chip,
+  CardContent, Chip, useTheme,
 } from '@mui/material';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import {
-  Air, Chat, Dashboard, Shield, Bolt, People,
-  ArrowForward, WifiTethering, Spa,
+  Chat, Dashboard, Shield, Bolt, People,
+  ArrowForward, WifiTethering, Spa, CheckCircleOutline,
+  LockOutlined, Public, LocationOn, Masks,
 } from '@mui/icons-material';
 import { TypeAnimation } from 'react-type-animation';
 import CountUp from 'react-countup';
@@ -118,10 +119,10 @@ const FeatureCard: React.FC<FeatureCardProps> = ({ icon, title, description, col
         >
           {icon}
         </Box>
-        <Typography variant="h6" sx={{ fontWeight: 700, mb: 1.5, color: BRAND.white }}>
+        <Typography variant="h6" sx={{ fontWeight: 700, mb: 1.5, color: 'text.primary' }}>
           {title}
         </Typography>
-        <Typography variant="body2" sx={{ color: BRAND.slate400, lineHeight: 1.75 }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.75 }}>
           {description}
         </Typography>
       </CardContent>
@@ -131,6 +132,8 @@ const FeatureCard: React.FC<FeatureCardProps> = ({ icon, title, description, col
 
 // ── Main HomePage ─────────────────────────────────────────────────────────────
 const HomePage: React.FC = () => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const heroY = useTransform(scrollYProgress, [0, 1], ['0%', '25%']);
@@ -205,9 +208,9 @@ const HomePage: React.FC = () => {
                 >
                   <Typography
                     variant="h1"
-                    sx={{ fontSize: { xs: '2.5rem', sm: '3.5rem', md: '4.2rem' }, mb: 2 }}
+                    sx={{ fontSize: { xs: '2.5rem', sm: '3.5rem', md: '4.2rem' }, mb: 2, color: 'text.primary' }}
                   >
-                    <span style={{ color: BRAND.white }}>Breathe{' '}</span>
+                    <span>Breathe{' '}</span>
                     <span
                       className="gradient-text"
                       style={{ display: 'inline-block' }}
@@ -215,7 +218,7 @@ const HomePage: React.FC = () => {
                       Smarter.
                     </span>
                     <br />
-                    <span style={{ color: BRAND.white }}>Live{' '}</span>
+                    <span>Live{' '}</span>
                     <span
                       className="gradient-text"
                       style={{ display: 'inline-block' }}
@@ -290,11 +293,19 @@ const HomePage: React.FC = () => {
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.7 }}
                 >
-                  <Box sx={{ display: 'flex', gap: 2, mt: 4, flexWrap: 'wrap' }}>
-                    {['✅ Free to use', '🔒 Privacy-first', '🌍 10,000+ AQI stations', '⚡ Real-time data'].map((badge) => (
-                      <Typography key={badge} variant="caption" sx={{ color: BRAND.slate500, fontSize: '0.78rem' }}>
-                        {badge}
-                      </Typography>
+                  <Box sx={{ display: 'flex', gap: 2.5, mt: 4, flexWrap: 'wrap' }}>
+                    {[
+                      { icon: <CheckCircleOutline sx={{ fontSize: 15, color: BRAND.emerald }} />, text: 'Free to use' },
+                      { icon: <LockOutlined sx={{ fontSize: 15, color: BRAND.cyan }} />, text: 'Privacy-first' },
+                      { icon: <Public sx={{ fontSize: 15, color: BRAND.blue }} />, text: '11,000+ AQI stations' },
+                      { icon: <Bolt sx={{ fontSize: 15, color: BRAND.amber }} />, text: 'Real-time data' },
+                    ].map((badge) => (
+                      <Box key={badge.text} sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
+                        {badge.icon}
+                        <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.78rem' }}>
+                          {badge.text}
+                        </Typography>
+                      </Box>
                     ))}
                   </Box>
                 </motion.div>
@@ -342,23 +353,21 @@ const HomePage: React.FC = () => {
                       />
                     ))}
 
-                    {/* Center icon */}
+                    {/* Center logo */}
                     <Box
+                      component="img"
+                      src="/logo.jpg"
+                      alt="Zephyr AI logo"
                       sx={{
-                        width: 100,
-                        height: 100,
+                        width: 104,
+                        height: 104,
                         borderRadius: '28px',
-                        background: 'linear-gradient(135deg, #06B6D4, #3B82F6)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        boxShadow: `0 0 60px ${alpha(BRAND.cyan, 0.5)}`,
+                        objectFit: 'cover',
+                        boxShadow: `0 0 60px ${alpha(BRAND.cyan, 0.45)}`,
                         mb: 1,
                         zIndex: 1,
                       }}
-                    >
-                      <Air sx={{ fontSize: 50, color: '#000' }} />
-                    </Box>
+                    />
 
                     {/* AQI mockup */}
                     <Box
@@ -366,22 +375,28 @@ const HomePage: React.FC = () => {
                         px: 3,
                         py: 2,
                         borderRadius: '16px',
-                        background: alpha(BRAND.slate800, 0.8),
+                        background: isDark ? alpha(BRAND.slate800, 0.85) : alpha('#FFFFFF', 0.9),
                         border: `1px solid ${alpha(BRAND.amber, 0.3)}`,
                         textAlign: 'center',
                         zIndex: 1,
-                        minWidth: 180,
+                        minWidth: 190,
                       }}
                     >
-                      <Typography variant="caption" sx={{ color: BRAND.slate400, display: 'block', mb: 0.5, fontSize: '0.7rem' }}>
-                        📍 Delhi, India
-                      </Typography>
-                      <Typography variant="h4" sx={{ fontWeight: 800, color: '#F97316', fontFamily: '"Plus Jakarta Sans"' }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5, mb: 0.5 }}>
+                        <LocationOn sx={{ fontSize: 14, color: BRAND.cyan }} />
+                        <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
+                          Delhi, India
+                        </Typography>
+                      </Box>
+                      <Typography variant="h4" sx={{ fontWeight: 800, color: '#F97316', fontFamily: '"Outfit"' }}>
                         178
                       </Typography>
-                      <Typography variant="caption" sx={{ color: '#F97316', fontWeight: 600, fontSize: '0.75rem' }}>
-                        Unhealthy for Sensitive 😷
-                      </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5, color: '#F97316' }}>
+                        <Masks sx={{ fontSize: 14 }} />
+                        <Typography variant="caption" sx={{ color: '#F97316', fontWeight: 600, fontSize: '0.75rem' }}>
+                          Unhealthy for Sensitive
+                        </Typography>
+                      </Box>
                     </Box>
 
                     <Box sx={{ zIndex: 1, display: 'flex', gap: 1 }}>
@@ -411,9 +426,9 @@ const HomePage: React.FC = () => {
       <Box
         sx={{
           py: 10,
-          borderTop: `1px solid ${alpha(BRAND.slate400, 0.08)}`,
-          borderBottom: `1px solid ${alpha(BRAND.slate400, 0.08)}`,
-          background: alpha(BRAND.slate800, 0.3),
+          borderTop: `1px solid ${theme.palette.divider}`,
+          borderBottom: `1px solid ${theme.palette.divider}`,
+          background: isDark ? alpha(BRAND.slate800, 0.3) : alpha(BRAND.slate200, 0.4),
         }}
       >
         <Container maxWidth="lg">

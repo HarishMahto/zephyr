@@ -18,17 +18,18 @@ const AboutPage: React.FC = () => (
       >
         <Box sx={{ textAlign: 'center', mb: 8 }}>
           <Box
+            component="img"
+            src="/logo.jpg"
+            alt="Zephyr logo"
             sx={{
-              width: 80, height: 80,
+              width: 84, height: 84,
               borderRadius: '24px',
-              background: 'linear-gradient(135deg, #06B6D4, #3B82F6)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              objectFit: 'cover',
               mx: 'auto', mb: 3,
-              boxShadow: `0 0 40px ${alpha(BRAND.cyan, 0.4)}`,
+              display: 'block',
+              boxShadow: `0 0 40px ${alpha(BRAND.cyan, 0.35)}`,
             }}
-          >
-            <Air sx={{ fontSize: 42, color: '#000' }} />
-          </Box>
+          />
           <Typography variant="h2" sx={{ mb: 2 }}>
             About <span className="gradient-text">Zephyr</span>
           </Typography>

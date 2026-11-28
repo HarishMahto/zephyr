@@ -4,7 +4,11 @@ import {
   FormControlLabel, Checkbox, FormGroup, Chip, Slider,
 } from '@mui/material';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LocationOn, People, DirectionsCar, NavigateNext, NavigateBefore, Check } from '@mui/icons-material';
+import {
+  LocationOn, People, DirectionsCar, DirectionsBike, DirectionsBus,
+  DirectionsWalk, HomeWork, LocalFireDepartment, GasMeter, ElectricBolt,
+  AcUnit, ChildCare, Elderly, NavigateNext, NavigateBefore, Check,
+} from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
 import { BRAND } from '@/theme/zephyrTheme';
 import { useProfileStore } from '@/store/profileStore';
@@ -18,18 +22,18 @@ const CONCERNS = [
 ];
 
 const COMMUTE_OPTIONS = [
-  { value: 'car', label: '🚗 Car', desc: 'Private vehicle' },
-  { value: 'bike', label: '🚲 Bicycle', desc: 'Zero emissions' },
-  { value: 'public', label: '🚌 Public Transit', desc: 'Bus / Metro / Train' },
-  { value: 'walk', label: '🚶 Walk', desc: 'Zero emissions' },
-  { value: 'wfh', label: '🏠 Work From Home', desc: 'No commute' },
+  { value: 'car', label: 'Car', icon: <DirectionsCar sx={{ fontSize: '16px !important' }} />, desc: 'Private vehicle' },
+  { value: 'bike', label: 'Bicycle', icon: <DirectionsBike sx={{ fontSize: '16px !important' }} />, desc: 'Zero emissions' },
+  { value: 'public', label: 'Public Transit', icon: <DirectionsBus sx={{ fontSize: '16px !important' }} />, desc: 'Bus / Metro / Train' },
+  { value: 'walk', label: 'Walk', icon: <DirectionsWalk sx={{ fontSize: '16px !important' }} />, desc: 'Zero emissions' },
+  { value: 'wfh', label: 'Work From Home', icon: <HomeWork sx={{ fontSize: '16px !important' }} />, desc: 'No commute' },
 ];
 
 const HEATING_OPTIONS = [
-  { value: 'wood', label: '🪵 Wood / Biomass', desc: 'High emissions' },
-  { value: 'gas', label: '⛽ Natural Gas', desc: 'Medium emissions' },
-  { value: 'electric', label: '⚡ Electric', desc: 'Low emissions' },
-  { value: 'none', label: '❄️ None / AC Only', desc: 'No heating' },
+  { value: 'wood', label: 'Wood / Biomass', icon: <LocalFireDepartment sx={{ fontSize: '16px !important' }} />, desc: 'High emissions' },
+  { value: 'gas', label: 'Natural Gas', icon: <GasMeter sx={{ fontSize: '16px !important' }} />, desc: 'Medium emissions' },
+  { value: 'electric', label: 'Electric', icon: <ElectricBolt sx={{ fontSize: '16px !important' }} />, desc: 'Low emissions' },
+  { value: 'none', label: 'None / AC Only', icon: <AcUnit sx={{ fontSize: '16px !important' }} />, desc: 'No heating' },
 ];
 
 interface ProfileSetupProps {
@@ -118,20 +122,30 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ onComplete }) => {
               <Checkbox
                 checked={form.hasChildren}
                 onChange={(e) => update('hasChildren', e.target.checked)}
-                sx={{ color: BRAND.slate400, '&.Mui-checked': { color: BRAND.cyan } }}
+                sx={{ color: 'text.secondary', '&.Mui-checked': { color: BRAND.cyan } }}
               />
             }
-            label={<Typography variant="body2">👶 Children under 12 in household</Typography>}
+            label={
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <ChildCare fontSize="small" sx={{ color: BRAND.cyan }} />
+                <Typography variant="body2">Children under 12 in household</Typography>
+              </Box>
+            }
           />
           <FormControlLabel
             control={
               <Checkbox
                 checked={form.hasElderly}
                 onChange={(e) => update('hasElderly', e.target.checked)}
-                sx={{ color: BRAND.slate400, '&.Mui-checked': { color: BRAND.cyan } }}
+                sx={{ color: 'text.secondary', '&.Mui-checked': { color: BRAND.cyan } }}
               />
             }
-            label={<Typography variant="body2">👴 Elderly (60+) in household</Typography>}
+            label={
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Elderly fontSize="small" sx={{ color: BRAND.violet }} />
+                <Typography variant="body2">Elderly (60+) in household</Typography>
+              </Box>
+            }
           />
         </FormGroup>
       </Box>
@@ -148,6 +162,7 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ onComplete }) => {
           {COMMUTE_OPTIONS.map((opt) => (
             <Chip
               key={opt.value}
+              icon={opt.icon}
               label={opt.label}
               onClick={() => update('commuteType', opt.value)}
               variant={form.commuteType === opt.value ? 'filled' : 'outlined'}
@@ -169,6 +184,7 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ onComplete }) => {
           {HEATING_OPTIONS.map((opt) => (
             <Chip
               key={opt.value}
+              icon={opt.icon}
               label={opt.label}
               onClick={() => update('heatingType', opt.value)}
               variant={form.heatingType === opt.value ? 'filled' : 'outlined'}

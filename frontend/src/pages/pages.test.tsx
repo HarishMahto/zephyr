@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ThemeProvider } from '@mui/material/styles';
-import zephyrTheme from '@/theme/zephyrTheme';
+import zephyrTheme, { getZephyrTheme } from '@/theme/zephyrTheme';
 import HomePage from './HomePage';
 import DashboardPage from './DashboardPage';
 import ChatPage from './ChatPage';
@@ -30,9 +30,9 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = jest.fn();
 });
 
-const wrap = (ui: React.ReactElement) =>
+const wrap = (ui: React.ReactElement, mode: 'dark' | 'light' = 'dark') =>
   render(
-    <ThemeProvider theme={zephyrTheme}>
+    <ThemeProvider theme={mode === 'light' ? getZephyrTheme('light') : zephyrTheme}>
       <MemoryRouter>{ui}</MemoryRouter>
     </ThemeProvider>,
   );
@@ -106,5 +106,12 @@ describe('Pages', () => {
     wrap(<AboutPage />);
     expect(screen.getByText(/Technology Stack/i)).toBeInTheDocument();
     expect(screen.getByText(/Data Sources/i)).toBeInTheDocument();
+  });
+
+  it('renders HomePage and ChatPage in light mode', () => {
+    wrap(<HomePage />, 'light');
+    wrap(<ChatPage />, 'light');
+    expect(screen.getAllByText(/Talk to Zephyr/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Zephyr Assistant')).toBeInTheDocument();
   });
 });

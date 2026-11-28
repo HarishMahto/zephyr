@@ -1,10 +1,11 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useMemo } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { Box, CircularProgress } from '@mui/material';
 import { AnimatePresence } from 'framer-motion';
-import zephyrTheme, { BRAND } from '@/theme/zephyrTheme';
+import { getZephyrTheme, BRAND } from '@/theme/zephyrTheme';
+import { useThemeStore } from '@/store/themeStore';
 import Navbar from '@/components/layout/Navbar';
 import { ROUTES } from '@/constants/routes';
 
@@ -27,23 +28,28 @@ const PageLoader: React.FC = () => (
   </Box>
 );
 
-const App: React.FC = () => (
-  <ThemeProvider theme={zephyrTheme}>
-    <CssBaseline />
-    <BrowserRouter>
-      <Navbar />
-      <Suspense fallback={<PageLoader />}>
-        <AnimatePresence mode="wait">
-          <Routes>
-            <Route path={ROUTES.HOME} element={<HomePage />} />
-            <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
-            <Route path={ROUTES.CHAT} element={<ChatPage />} />
-            <Route path={ROUTES.ABOUT} element={<AboutPage />} />
-          </Routes>
-        </AnimatePresence>
-      </Suspense>
-    </BrowserRouter>
-  </ThemeProvider>
-);
+const App: React.FC = () => {
+  const mode = useThemeStore((s) => s.mode);
+  const theme = useMemo(() => getZephyrTheme(mode), [mode]);
+
+  return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <BrowserRouter>
+        <Navbar />
+        <Suspense fallback={<PageLoader />}>
+          <AnimatePresence mode="wait">
+            <Routes>
+              <Route path={ROUTES.HOME} element={<HomePage />} />
+              <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
+              <Route path={ROUTES.CHAT} element={<ChatPage />} />
+              <Route path={ROUTES.ABOUT} element={<AboutPage />} />
+            </Routes>
+          </AnimatePresence>
+        </Suspense>
+      </BrowserRouter>
+    </ThemeProvider>
+  );
+};
 
 export default App;

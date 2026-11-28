@@ -2,17 +2,18 @@ import React, { useState, useEffect } from 'react';
 import {
   AppBar, Toolbar, Typography, Button, IconButton,
   Drawer, List, ListItem, ListItemButton, ListItemIcon,
-  ListItemText, Box, Chip,
+  ListItemText, Box, Chip, Tooltip, useTheme,
 } from '@mui/material';
 import {
   Home, Chat, Dashboard, Info, Menu as MenuIcon,
-  Close, Air, WifiTethering,
+  Close, WifiTethering, LightMode, DarkMode,
 } from '@mui/icons-material';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ROUTES } from '@/constants/routes';
 import { alpha } from '@mui/material/styles';
 import { BRAND } from '@/theme/zephyrTheme';
+import { useThemeStore } from '@/store/themeStore';
 
 const NAV_LINKS = [
   { label: 'Home', path: ROUTES.HOME, icon: <Home /> },
@@ -23,6 +24,9 @@ const NAV_LINKS = [
 
 const Navbar: React.FC = () => {
   const location = useLocation();
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
+  const { toggleMode } = useThemeStore();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -38,12 +42,12 @@ const Navbar: React.FC = () => {
         position="fixed"
         sx={{
           transition: 'all 0.3s ease',
-          background: scrolled
-            ? 'rgba(15, 23, 42, 0.95)'
-            : 'rgba(15, 23, 42, 0.7)',
+          background: isDark
+            ? scrolled ? 'rgba(15, 23, 42, 0.95)' : 'rgba(15, 23, 42, 0.72)'
+            : scrolled ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.78)',
           borderBottom: scrolled
-            ? `1px solid ${alpha(BRAND.cyan, 0.15)}`
-            : `1px solid ${alpha(BRAND.slate400, 0.08)}`,
+            ? `1px solid ${alpha(theme.palette.primary.main, 0.18)}`
+            : `1px solid ${theme.palette.divider}`,
         }}
       >
         <Toolbar sx={{ maxWidth: 1200, mx: 'auto', width: '100%', px: { xs: 2, md: 3 } }}>
@@ -59,23 +63,21 @@ const Navbar: React.FC = () => {
               sx={{ display: 'flex', alignItems: 'center', gap: 1.5, textDecoration: 'none' }}
             >
               <Box
+                component="img"
+                src="/logo.jpg"
+                alt="Zephyr logo"
                 sx={{
-                  width: 36,
-                  height: 36,
+                  width: 38,
+                  height: 38,
                   borderRadius: '10px',
-                  background: 'linear-gradient(135deg, #06B6D4, #3B82F6)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  boxShadow: `0 0 20px ${alpha(BRAND.cyan, 0.4)}`,
+                  objectFit: 'cover',
+                  boxShadow: `0 0 18px ${alpha(BRAND.cyan, 0.35)}`,
                 }}
-              >
-                <Air sx={{ fontSize: 20, color: '#000' }} />
-              </Box>
+              />
               <Typography
                 variant="h6"
                 sx={{
-                  fontFamily: '"Plus Jakarta Sans", sans-serif',
+                  fontFamily: '"Outfit", sans-serif',
                   fontWeight: 800,
                   background: 'linear-gradient(135deg, #06B6D4, #3B82F6)',
                   WebkitBackgroundClip: 'text',
@@ -93,9 +95,9 @@ const Navbar: React.FC = () => {
                   height: 20,
                   fontSize: '0.65rem',
                   fontWeight: 700,
-                  background: 'linear-gradient(135deg, rgba(139,92,246,0.2), rgba(59,130,246,0.2))',
-                  border: `1px solid ${alpha(BRAND.violet, 0.4)}`,
-                  color: '#A78BFA',
+                  background: 'linear-gradient(135deg, rgba(139,92,246,0.18), rgba(59,130,246,0.18))',
+                  border: `1px solid ${alpha(BRAND.violet, 0.35)}`,
+                  color: isDark ? '#A78BFA' : '#6D28D9',
                 }}
               />
             </Box>
@@ -118,18 +120,20 @@ const Navbar: React.FC = () => {
                     component={Link}
                     to={link.path}
                     sx={{
-                      color: isActive ? BRAND.cyan : BRAND.slate400,
+                      color: isActive ? theme.palette.primary.main : theme.palette.text.secondary,
                       px: 2,
                       py: 1,
                       borderRadius: '10px',
                       position: 'relative',
                       fontWeight: isActive ? 600 : 500,
                       fontSize: '0.875rem',
-                      background: isActive ? alpha(BRAND.cyan, 0.1) : 'transparent',
-                      border: isActive ? `1px solid ${alpha(BRAND.cyan, 0.2)}` : '1px solid transparent',
+                      background: isActive ? alpha(theme.palette.primary.main, 0.1) : 'transparent',
+                      border: isActive
+                        ? `1px solid ${alpha(theme.palette.primary.main, 0.25)}`
+                        : '1px solid transparent',
                       '&:hover': {
-                        color: BRAND.white,
-                        background: alpha(BRAND.slate400, 0.08),
+                        color: theme.palette.text.primary,
+                        background: alpha(theme.palette.text.primary, 0.05),
                         transform: 'none',
                       },
                     }}
@@ -139,6 +143,29 @@ const Navbar: React.FC = () => {
                 </motion.div>
               );
             })}
+
+            {/* Theme Mode Toggle */}
+            <Tooltip title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}>
+              <IconButton
+                onClick={toggleMode}
+                aria-label="Toggle color mode"
+                sx={{
+                  ml: 0.5,
+                  color: theme.palette.text.secondary,
+                  border: `1px solid ${theme.palette.divider}`,
+                  borderRadius: '10px',
+                  width: 38,
+                  height: 38,
+                  '&:hover': {
+                    color: theme.palette.primary.main,
+                    borderColor: alpha(theme.palette.primary.main, 0.4),
+                  },
+                }}
+              >
+                {isDark ? <LightMode fontSize="small" /> : <DarkMode fontSize="small" />}
+              </IconButton>
+            </Tooltip>
+
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -156,14 +183,23 @@ const Navbar: React.FC = () => {
             </motion.div>
           </Box>
 
-          {/* Mobile hamburger */}
-          <IconButton
-            onClick={() => setDrawerOpen(true)}
-            sx={{ display: { md: 'none' }, color: BRAND.slate400 }}
-            aria-label="Open menu"
-          >
-            <MenuIcon />
-          </IconButton>
+          {/* Mobile Theme Toggle + Hamburger */}
+          <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center', gap: 0.5 }}>
+            <IconButton
+              onClick={toggleMode}
+              aria-label="Toggle color mode"
+              sx={{ color: theme.palette.text.secondary }}
+            >
+              {isDark ? <LightMode fontSize="small" /> : <DarkMode fontSize="small" />}
+            </IconButton>
+            <IconButton
+              onClick={() => setDrawerOpen(true)}
+              sx={{ color: theme.palette.text.secondary }}
+              aria-label="Open menu"
+            >
+              <MenuIcon />
+            </IconButton>
+          </Box>
         </Toolbar>
       </AppBar>
 
@@ -175,26 +211,34 @@ const Navbar: React.FC = () => {
         PaperProps={{
           sx: {
             width: 280,
-            background: 'rgba(15, 23, 42, 0.98)',
+            background: isDark ? 'rgba(15, 23, 42, 0.98)' : 'rgba(255, 255, 255, 0.98)',
             backdropFilter: 'blur(20px)',
-            border: `1px solid ${alpha(BRAND.cyan, 0.1)}`,
+            border: `1px solid ${theme.palette.divider}`,
           },
         }}
       >
         <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Typography
-            sx={{
-              fontFamily: '"Plus Jakarta Sans"',
-              fontWeight: 800,
-              background: 'linear-gradient(135deg, #06B6D4, #3B82F6)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              fontSize: '1.3rem',
-            }}
-          >
-            Zephyr
-          </Typography>
-          <IconButton onClick={() => setDrawerOpen(false)} sx={{ color: BRAND.slate400 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box
+              component="img"
+              src="/logo.jpg"
+              alt="Zephyr logo"
+              sx={{ width: 28, height: 28, borderRadius: '8px', objectFit: 'cover' }}
+            />
+            <Typography
+              sx={{
+                fontFamily: '"Outfit"',
+                fontWeight: 800,
+                background: 'linear-gradient(135deg, #06B6D4, #3B82F6)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                fontSize: '1.3rem',
+              }}
+            >
+              Zephyr
+            </Typography>
+          </Box>
+          <IconButton onClick={() => setDrawerOpen(false)} sx={{ color: theme.palette.text.secondary }}>
             <Close />
           </IconButton>
         </Box>
@@ -216,19 +260,26 @@ const Navbar: React.FC = () => {
                       onClick={() => setDrawerOpen(false)}
                       sx={{
                         borderRadius: '10px',
-                        background: isActive ? alpha(BRAND.cyan, 0.1) : 'transparent',
-                        border: isActive ? `1px solid ${alpha(BRAND.cyan, 0.2)}` : '1px solid transparent',
-                        '&:hover': { background: alpha(BRAND.slate400, 0.08) },
+                        background: isActive ? alpha(theme.palette.primary.main, 0.1) : 'transparent',
+                        border: isActive
+                          ? `1px solid ${alpha(theme.palette.primary.main, 0.25)}`
+                          : '1px solid transparent',
+                        '&:hover': { background: alpha(theme.palette.text.primary, 0.05) },
                       }}
                     >
-                      <ListItemIcon sx={{ color: isActive ? BRAND.cyan : BRAND.slate400, minWidth: 40 }}>
+                      <ListItemIcon
+                        sx={{
+                          color: isActive ? theme.palette.primary.main : theme.palette.text.secondary,
+                          minWidth: 40,
+                        }}
+                      >
                         {link.icon}
                       </ListItemIcon>
                       <ListItemText
                         primary={link.label}
                         primaryTypographyProps={{
                           fontWeight: isActive ? 600 : 400,
-                          color: isActive ? BRAND.cyan : BRAND.slate400,
+                          color: isActive ? theme.palette.primary.main : theme.palette.text.secondary,
                         }}
                       />
                     </ListItemButton>

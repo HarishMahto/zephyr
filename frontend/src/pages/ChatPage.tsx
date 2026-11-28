@@ -1,12 +1,17 @@
 import React from 'react';
-import { Box, Container, Grid, Paper, Typography } from '@mui/material';
+import { Box, Container, Grid, Paper, Typography, useTheme } from '@mui/material';
+import { LightbulbOutlined } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import ChatWindow from '@/components/chat/ChatWindow';
 import AQICard from '@/components/aqi/AQICard';
 import { alpha } from '@mui/material/styles';
 import { BRAND } from '@/theme/zephyrTheme';
 
-const ChatPage: React.FC = () => (
+const ChatPage: React.FC = () => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
+
+  return (
   <Box
     component="main"
     sx={{
@@ -66,13 +71,16 @@ const ChatPage: React.FC = () => (
                 mt: 2,
                 p: 2.5,
                 borderRadius: '20px',
-                background: alpha(BRAND.slate800, 0.6),
-                border: `1px solid ${alpha(BRAND.slate400, 0.1)}`,
+                background: isDark ? alpha(BRAND.slate800, 0.6) : alpha('#FFFFFF', 0.85),
+                border: `1px solid ${theme.palette.divider}`,
               }}
             >
-              <Typography variant="caption" sx={{ color: BRAND.slate400, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '0.68rem', display: 'block', mb: 1.5 }}>
-                💡 Quick prompts to try
-              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1.5, color: 'text.secondary' }}>
+                <LightbulbOutlined sx={{ fontSize: 15, color: BRAND.amber }} />
+                <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '0.68rem' }}>
+                  Quick prompts to try
+                </Typography>
+              </Box>
               {[
                 'What mask should I buy for PM2.5?',
                 'Safe exercise times for today?',
@@ -87,16 +95,16 @@ const ChatPage: React.FC = () => (
                     mb: 0.75,
                     borderRadius: '8px',
                     cursor: 'pointer',
-                    border: `1px solid ${alpha(BRAND.slate400, 0.1)}`,
-                    background: alpha(BRAND.slate700, 0.3),
+                    border: `1px solid ${theme.palette.divider}`,
+                    background: isDark ? alpha(BRAND.slate700, 0.3) : alpha(BRAND.slate100, 0.8),
                     transition: 'all 0.2s',
                     '&:hover': {
-                      background: alpha(BRAND.cyan, 0.08),
-                      border: `1px solid ${alpha(BRAND.cyan, 0.2)}`,
+                      background: alpha(theme.palette.primary.main, 0.08),
+                      border: `1px solid ${alpha(theme.palette.primary.main, 0.25)}`,
                     },
                   }}
                 >
-                  <Typography variant="caption" sx={{ color: BRAND.slate400, fontSize: '0.75rem', display: 'block', lineHeight: 1.4 }}>
+                  <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.75rem', display: 'block', lineHeight: 1.4 }}>
                     {prompt}
                   </Typography>
                 </Box>
@@ -107,6 +115,7 @@ const ChatPage: React.FC = () => (
       </Grid>
     </Container>
   </Box>
-);
+  );
+};
 
 export default ChatPage;

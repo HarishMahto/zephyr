@@ -3,7 +3,11 @@ import {
   Box, Typography, Card, CardContent,
   Skeleton, Chip, LinearProgress, Tooltip, IconButton,
 } from '@mui/material';
-import { Refresh, LocationOn, AccessTime, Air } from '@mui/icons-material';
+import {
+  Refresh, LocationOn, AccessTime, Air, LightbulbOutlined,
+  SentimentSatisfiedAlt, SentimentNeutral, Masks, WarningAmber,
+  Dangerous, ReportProblem,
+} from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import CountUp from 'react-countup';
 import { useAQIStore } from '@/store/aqiStore';
@@ -12,6 +16,15 @@ import { getAQILevel, POLLUTANTS } from '@/constants/aqi';
 import { alpha } from '@mui/material/styles';
 import { BRAND } from '@/theme/zephyrTheme';
 import { formatDistanceToNow } from 'date-fns';
+
+const AQI_ICONS: Record<string, React.ReactNode> = {
+  good: <SentimentSatisfiedAlt fontSize="small" />,
+  moderate: <SentimentNeutral fontSize="small" />,
+  sensitive: <Masks fontSize="small" />,
+  unhealthy: <WarningAmber fontSize="small" />,
+  veryUnhealthy: <ReportProblem fontSize="small" />,
+  hazardous: <Dangerous fontSize="small" />,
+};
 
 // ── AQI Gauge ─────────────────────────────────────────────────────────────────
 const AQIGauge: React.FC<{ aqi: number; color: string }> = ({ aqi, color }) => {
@@ -98,7 +111,7 @@ const PollutantRow: React.FC<{
           <Typography
             variant="caption"
             sx={{
-              color: isHigh ? '#EF4444' : BRAND.slate200,
+              color: isHigh ? '#EF4444' : 'text.primary',
               fontWeight: 700,
               fontSize: '0.8rem',
             }}
@@ -151,8 +164,11 @@ const AQICard: React.FC = () => {
     return (
       <Card>
         <CardContent sx={{ p: 3, textAlign: 'center' }}>
-          <Typography color="error" sx={{ mb: 1 }}>⚠️ {error}</Typography>
-          <Typography variant="caption" sx={{ color: BRAND.slate400 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, mb: 1, color: 'error.main' }}>
+            <WarningAmber fontSize="small" />
+            <Typography color="error">{error}</Typography>
+          </Box>
+          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             Showing demo data. Please check your connection.
           </Typography>
         </CardContent>
@@ -237,7 +253,9 @@ const AQICard: React.FC = () => {
                 border: `1px solid ${mockLevel.border}`,
               }}
             >
-              <Typography sx={{ fontSize: '1.1rem' }}>{mockLevel.icon}</Typography>
+              <Box sx={{ color: mockLevel.color, display: 'flex' }}>
+                {AQI_ICONS[mockLevel.iconKey]}
+              </Box>
               <Typography
                 variant="subtitle2"
                 sx={{ color: mockLevel.color, fontWeight: 700, fontSize: '0.9rem' }}
@@ -288,10 +306,13 @@ const AQICard: React.FC = () => {
               border: `1px solid ${mockLevel.border}`,
             }}
           >
-            <Typography variant="caption" sx={{ color: mockLevel.color, fontWeight: 600, display: 'block' }}>
-              💡 Today&apos;s Advice
-            </Typography>
-            <Typography variant="caption" sx={{ color: BRAND.slate300, lineHeight: 1.6, mt: 0.5, display: 'block' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: mockLevel.color }}>
+              <LightbulbOutlined sx={{ fontSize: 15 }} />
+              <Typography variant="caption" sx={{ color: mockLevel.color, fontWeight: 600 }}>
+                Today&apos;s Advice
+              </Typography>
+            </Box>
+            <Typography variant="caption" sx={{ color: 'text.secondary', lineHeight: 1.6, mt: 0.5, display: 'block' }}>
               {mockLevel.advice}
             </Typography>
           </Box>

@@ -68,7 +68,7 @@ export const useChatStore = create<ChatState>()(
           set((s) => ({
             messages: s.messages.map((m) =>
               m.isStreaming
-                ? { ...m, text: '⚠️ ' + errorText, isStreaming: false }
+                ? { ...m, text: errorText, isStreaming: false }
                 : m,
             ),
             isLoading: false,

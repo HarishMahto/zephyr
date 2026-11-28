@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Box, Typography, TextField, IconButton,
-  Chip, Avatar, Tooltip, CircularProgress,
+  Chip, Avatar, Tooltip, CircularProgress, useTheme,
 } from '@mui/material';
 import {
   Send, DeleteOutline, Air, Person, ContentCopy,
-  WifiTethering, SmartToy,
+  SmartToy, WbSunny, Home, DirectionsBus, Masks, Spa,
 } from '@mui/icons-material';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useChatStore } from '@/store/chatStore';
@@ -36,6 +36,8 @@ const TypingIndicator: React.FC = () => (
 // ── Message bubble ────────────────────────────────────────────────────────────
 const MessageBubble: React.FC<{ message: Message }> = ({ message }) => {
   const isUser = message.sender === 'user';
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
   const [copied, setCopied] = useState(false);
 
   const handleCopy = useCallback(() => {
@@ -90,12 +92,12 @@ const MessageBubble: React.FC<{ message: Message }> = ({ message }) => {
               borderRadius: isUser ? '20px 20px 6px 20px' : '20px 20px 20px 6px',
               background: isUser
                 ? 'linear-gradient(135deg, #3B82F6, #8B5CF6)'
-                : `rgba(30, 41, 59, 0.9)`,
-              border: isUser ? 'none' : `1px solid ${alpha(BRAND.cyan, 0.15)}`,
+                : isDark ? 'rgba(30, 41, 59, 0.9)' : 'rgba(241, 245, 249, 0.95)',
+              border: isUser ? 'none' : `1px solid ${alpha(theme.palette.primary.main, 0.18)}`,
               backdropFilter: isUser ? 'none' : 'blur(10px)',
               boxShadow: isUser
                 ? `0 4px 20px ${alpha(BRAND.blue, 0.3)}`
-                : `0 4px 20px ${alpha('#000', 0.3)}`,
+                : `0 4px 16px ${alpha('#000', isDark ? 0.3 : 0.06)}`,
             }}
           >
             {message.isStreaming ? (
@@ -104,7 +106,7 @@ const MessageBubble: React.FC<{ message: Message }> = ({ message }) => {
               <Typography
                 variant="body2"
                 sx={{
-                  color: BRAND.white,
+                  color: isUser ? '#FFFFFF' : theme.palette.text.primary,
                   lineHeight: 1.75,
                   whiteSpace: 'pre-wrap',
                   wordBreak: 'break-word',
@@ -150,15 +152,17 @@ const MessageBubble: React.FC<{ message: Message }> = ({ message }) => {
 
 // ── Suggested prompts ─────────────────────────────────────────────────────────
 const SUGGESTED_PROMPTS = [
-  '🌅 Best morning routine for high AQI days?',
-  '🏠 Top indoor air quality hacks for my home',
-  '🚌 Low-emission commute alternatives in my city',
-  '😷 Which mask is best for PM2.5 protection?',
-  '🌱 Sustainable swaps to reduce my air impact',
+  { label: 'Best morning routine for high AQI days?', icon: <WbSunny sx={{ fontSize: '14px !important' }} /> },
+  { label: 'Top indoor air quality hacks for my home', icon: <Home sx={{ fontSize: '14px !important' }} /> },
+  { label: 'Low-emission commute alternatives in my city', icon: <DirectionsBus sx={{ fontSize: '14px !important' }} /> },
+  { label: 'Which mask is best for PM2.5 protection?', icon: <Masks sx={{ fontSize: '14px !important' }} /> },
+  { label: 'Sustainable swaps to reduce my air impact', icon: <Spa sx={{ fontSize: '14px !important' }} /> },
 ];
 
 // ── Main ChatWindow ────────────────────────────────────────────────────────────
 const ChatWindow: React.FC = () => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
   const { messages, isLoading, sendMessage, clearChat } = useChatStore();
   const { data: aqiData } = useAQIStore();
   const { profile } = useProfileStore();
@@ -213,30 +217,28 @@ const ChatWindow: React.FC = () => {
         sx={{
           px: 3,
           py: 2,
-          borderBottom: `1px solid ${alpha(BRAND.slate400, 0.1)}`,
+          borderBottom: `1px solid ${theme.palette.divider}`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: `rgba(15, 23, 42, 0.5)`,
+          background: isDark ? 'rgba(15, 23, 42, 0.5)' : 'rgba(248, 250, 252, 0.8)',
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Box
+            component="img"
+            src="/logo.jpg"
+            alt="Zephyr logo"
             sx={{
               width: 42,
               height: 42,
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #06B6D4, #10B981)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: `0 0 20px ${alpha(BRAND.cyan, 0.4)}`,
+              objectFit: 'cover',
+              boxShadow: `0 0 20px ${alpha(BRAND.cyan, 0.35)}`,
             }}
-          >
-            <WifiTethering sx={{ color: '#000', fontSize: 22 }} />
-          </Box>
+          />
           <Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700, color: BRAND.white }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700, color: 'text.primary' }}>
               Zephyr Assistant
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
@@ -309,27 +311,25 @@ const ChatWindow: React.FC = () => {
             style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}
           >
             <Box
+              component="img"
+              src="/logo.jpg"
+              alt="Zephyr AI"
               sx={{
                 width: 80,
                 height: 80,
                 borderRadius: '24px',
-                background: 'linear-gradient(135deg, rgba(6,182,212,0.15), rgba(59,130,246,0.15))',
-                border: `1px solid ${alpha(BRAND.cyan, 0.25)}`,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+                objectFit: 'cover',
+                boxShadow: `0 0 30px ${alpha(BRAND.cyan, 0.3)}`,
                 mb: 3,
               }}
               className="animate-float"
-            >
-              <SmartToy sx={{ fontSize: 40, color: BRAND.cyan }} />
-            </Box>
-            <Typography variant="h6" sx={{ fontWeight: 700, color: BRAND.white, mb: 1 }}>
-              Hi! I&apos;m Zephyr 👋
+            />
+            <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary', mb: 1 }}>
+              Hi! I&apos;m Zephyr
             </Typography>
             <Typography
               variant="body2"
-              sx={{ color: BRAND.slate400, textAlign: 'center', maxWidth: 320, mb: 3, lineHeight: 1.7 }}
+              sx={{ color: 'text.secondary', textAlign: 'center', maxWidth: 320, mb: 3, lineHeight: 1.7 }}
             >
               Your AI guardian against urban air pollution. Ask me anything about air quality,
               healthy routines, or sustainable living.
@@ -339,21 +339,22 @@ const ChatWindow: React.FC = () => {
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center' }}>
               {SUGGESTED_PROMPTS.map((prompt) => (
                 <Chip
-                  key={prompt}
-                  label={prompt}
-                  onClick={() => handleSuggestedPrompt(prompt)}
+                  key={prompt.label}
+                  icon={prompt.icon}
+                  label={prompt.label}
+                  onClick={() => handleSuggestedPrompt(prompt.label)}
                   sx={{
                     cursor: 'pointer',
-                    background: alpha(BRAND.slate700, 0.5),
-                    border: `1px solid ${alpha(BRAND.slate400, 0.2)}`,
-                    color: BRAND.slate200,
+                    background: isDark ? alpha(BRAND.slate700, 0.5) : alpha(BRAND.slate200, 0.6),
+                    border: `1px solid ${theme.palette.divider}`,
+                    color: 'text.primary',
                     fontSize: '0.78rem',
                     height: 'auto',
                     py: 0.5,
                     '&:hover': {
-                      background: alpha(BRAND.cyan, 0.1),
-                      border: `1px solid ${alpha(BRAND.cyan, 0.3)}`,
-                      color: BRAND.cyan,
+                      background: alpha(theme.palette.primary.main, 0.1),
+                      border: `1px solid ${alpha(theme.palette.primary.main, 0.3)}`,
+                      color: theme.palette.primary.main,
                     },
                     transition: 'all 0.2s',
                   }}
@@ -377,8 +378,8 @@ const ChatWindow: React.FC = () => {
         sx={{
           px: { xs: 2, md: 3 },
           py: 2.5,
-          borderTop: `1px solid ${alpha(BRAND.slate400, 0.1)}`,
-          background: `rgba(15, 23, 42, 0.5)`,
+          borderTop: `1px solid ${theme.palette.divider}`,
+          background: isDark ? 'rgba(15, 23, 42, 0.5)' : 'rgba(248, 250, 252, 0.8)',
         }}
       >
         {/* Screen reader status */}
@@ -407,12 +408,12 @@ const ChatWindow: React.FC = () => {
               '& .MuiOutlinedInput-root': {
                 borderRadius: '14px',
                 fontSize: '0.9rem',
-                background: alpha(BRAND.slate800, 0.8),
-                '& fieldset': { borderColor: alpha(BRAND.slate400, 0.15) },
-                '&:hover fieldset': { borderColor: alpha(BRAND.cyan, 0.3) },
+                background: isDark ? alpha(BRAND.slate800, 0.8) : '#FFFFFF',
+                '& fieldset': { borderColor: theme.palette.divider },
+                '&:hover fieldset': { borderColor: alpha(theme.palette.primary.main, 0.35) },
                 '&.Mui-focused fieldset': {
-                  borderColor: BRAND.cyan,
-                  boxShadow: `0 0 0 3px ${alpha(BRAND.cyan, 0.1)}`,
+                  borderColor: theme.palette.primary.main,
+                  boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.1)}`,
                 },
               },
             }}

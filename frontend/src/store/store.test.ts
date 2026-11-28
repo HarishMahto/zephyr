@@ -2,6 +2,7 @@ import { act } from '@testing-library/react';
 import { useChatStore } from './chatStore';
 import { useAQIStore } from './aqiStore';
 import { useProfileStore } from './profileStore';
+import { useThemeStore } from './themeStore';
 import * as api from '@/services/api';
 import type { UserProfile } from '@/types';
 
@@ -141,6 +142,20 @@ describe('Zustand Stores', () => {
         useProfileStore.getState().updateProfile({ city: 'Jaipur' });
       });
       expect(useProfileStore.getState().profile?.city).toBe('Jaipur');
+    });
+  });
+
+  describe('useThemeStore', () => {
+    it('toggles and sets theme mode', () => {
+      act(() => {
+        useThemeStore.getState().setMode('dark');
+        useThemeStore.getState().toggleMode();
+      });
+      expect(useThemeStore.getState().mode).toBe('light');
+      act(() => {
+        useThemeStore.getState().toggleMode();
+      });
+      expect(useThemeStore.getState().mode).toBe('dark');
     });
   });
 });

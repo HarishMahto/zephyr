@@ -88,7 +88,7 @@ const TipCard: React.FC<TipCardProps> = ({ tip, index = 0 }) => {
           {/* Title */}
           <Typography
             variant="subtitle1"
-            sx={{ fontWeight: 700, color: BRAND.white, mb: 1, lineHeight: 1.4, flex: 0 }}
+            sx={{ fontWeight: 700, color: 'text.primary', mb: 1, lineHeight: 1.4, flex: 0 }}
           >
             {tip.title}
           </Typography>
@@ -96,7 +96,7 @@ const TipCard: React.FC<TipCardProps> = ({ tip, index = 0 }) => {
           {/* Description */}
           <Typography
             variant="body2"
-            sx={{ color: BRAND.slate400, lineHeight: 1.65, mb: 2, flex: 1, fontSize: '0.83rem' }}
+            sx={{ color: 'text.secondary', lineHeight: 1.65, mb: 2, flex: 1, fontSize: '0.83rem' }}
           >
             {tip.description}
           </Typography>
