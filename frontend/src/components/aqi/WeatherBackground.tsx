@@ -80,10 +80,29 @@ const WeatherBackground: React.FC<WeatherBackgroundProps> = ({
         zIndex: 0,
         pointerEvents: 'none',
         overflow: 'hidden',
-        background: backdropGradient[scene],
-        transition: 'background 0.6s ease',
       }}
     >
+      {/* AI-Generated Weather Artwork Layer */}
+      <Box
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          backgroundImage: `url(/weather/${scene}.jpg)`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          opacity: isDark ? 0.42 : 0.35,
+          transition: 'opacity 0.6s ease, background-image 0.6s ease',
+        }}
+      />
+      {/* Theme Contrast & Atmospheric Gradient Scrim */}
+      <Box
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          background: backdropGradient[scene],
+          transition: 'background 0.6s ease',
+        }}
+      />
       {/* Rain & Storm Drops */}
       {(scene === 'rain' || scene === 'storm') &&
         RAIN_DROPS.map((drop) => (
