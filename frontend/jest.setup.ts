@@ -57,6 +57,7 @@ jest.mock('react-leaflet', () => {
     getZoom: () => 5,
     containerPointToLayerPoint: () => ({ x: 0, y: 0 }),
     latLngToContainerPoint: () => ({ x: 200, y: 200 }),
+    invalidateSize: jest.fn(),
     on: jest.fn(),
     off: jest.fn(),
   };

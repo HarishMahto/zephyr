@@ -71,9 +71,15 @@ const HeatmapOverlay: React.FC<{ points: HeatmapPoint[]; visible: boolean }> = (
     };
 
     draw();
+    map.invalidateSize?.();
+    const timer = setTimeout(() => {
+      map.invalidateSize?.();
+      draw();
+    }, 300);
     map.on('moveend zoomend resize', draw);
 
     return () => {
+      clearTimeout(timer);
       map.off('moveend zoomend resize', draw);
       if (canvas.parentNode === pane) {
         pane.removeChild(canvas);
@@ -174,16 +180,15 @@ const IndiaAQIMap: React.FC<IndiaAQIMapProps> = ({
         {/* Real Interactive Leaflet Map */}
         <Box
           sx={{
-            flex: 1,
             borderRadius: '16px',
             overflow: 'hidden',
             border: `1px solid ${theme.palette.divider}`,
-            minHeight: 420,
+            height: 460,
+            width: '100%',
             position: 'relative',
             '& .leaflet-container': {
               width: '100%',
-              height: '100%',
-              minHeight: 420,
+              height: '460px',
               background: isDark ? '#0F172A' : '#E2E8F0',
               fontFamily: '"DM Sans", sans-serif',
             },
@@ -195,20 +200,19 @@ const IndiaAQIMap: React.FC<IndiaAQIMapProps> = ({
             minZoom={4}
             maxZoom={12}
             scrollWheelZoom
-            style={{ width: '100%', height: '100%', minHeight: 420 }}
+            style={{ width: '100%', height: '460px' }}
           >
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
               url={tileUrl}
             />
 
-            {showHeatmap && GOOGLE_MAPS_API_KEY ? (
+            <HeatmapOverlay points={heatPoints} visible={showHeatmap} />
+            {showHeatmap && GOOGLE_MAPS_API_KEY && (
               <TileLayer
                 url={`https://airquality.googleapis.com/v1/mapTypes/US_AQI/heatmapTiles/{z}/{x}/{y}?key=${GOOGLE_MAPS_API_KEY}`}
-                opacity={0.65}
+                opacity={0.55}
               />
-            ) : (
-              <HeatmapOverlay points={heatPoints} visible={showHeatmap} />
             )}
 
             {/* Live Open-Meteo Station Dots */}

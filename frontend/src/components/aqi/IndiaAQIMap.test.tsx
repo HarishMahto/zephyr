@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
 import zephyrTheme, { getZephyrTheme } from '@/theme/zephyrTheme';
 import IndiaAQIMap from './IndiaAQIMap';
@@ -30,6 +30,7 @@ describe('IndiaAQIMap', () => {
   });
 
   it('renders live Leaflet map, fetches Open-Meteo heatmap, toggles heatmap, and handles pin click', async () => {
+    jest.useFakeTimers();
     mockedApi.fetchIndiaHeatmap.mockResolvedValueOnce({
       timestamp: '2026-01-01T00:00:00Z',
       source: 'open-meteo-live',
@@ -45,6 +46,11 @@ describe('IndiaAQIMap', () => {
         <IndiaAQIMap members={MEMBERS} selectedMemberId="m1" onSelectMember={onSelect} />
       </ThemeProvider>,
     );
+
+    act(() => {
+      jest.advanceTimersByTime(350);
+    });
+    jest.useRealTimers();
 
     expect(screen.getByText(/India Live AQI Heatmap/i)).toBeInTheDocument();
     await waitFor(() => {
