@@ -1,5 +1,7 @@
 import axios from 'axios';
-import type { ChatRequest, ChatResponse, AQIData, Tip, UserProfile } from '@/types';
+import type {
+  ChatRequest, ChatResponse, AQIData, Tip, UserProfile, IndiaHeatmapResponse,
+} from '@/types';
 import { API_BASE_URL } from '@/config/env';
 
 const api = axios.create({
@@ -35,6 +37,11 @@ export const fetchAQI = async (
     params.lon = lon;
   }
   const { data } = await api.get<AQIData>('/aqi', { params });
+  return data;
+};
+
+export const fetchIndiaHeatmap = async (): Promise<IndiaHeatmapResponse> => {
+  const { data } = await api.get<IndiaHeatmapResponse>('/aqi/india-heatmap');
   return data;
 };
 

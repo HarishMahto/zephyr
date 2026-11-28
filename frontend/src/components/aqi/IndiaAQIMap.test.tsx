@@ -1,8 +1,12 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
 import zephyrTheme, { getZephyrTheme } from '@/theme/zephyrTheme';
-import IndiaAQIMap, { projectIndiaCoords } from './IndiaAQIMap';
+import IndiaAQIMap from './IndiaAQIMap';
+import * as api from '@/services/api';
 import type { FamilyMember } from '@/types';
+
+jest.mock('@/services/api');
+const mockedApi = api as jest.Mocked<typeof api>;
 
 const MEMBERS: FamilyMember[] = [
   {
@@ -21,15 +25,20 @@ const MEMBERS: FamilyMember[] = [
 ];
 
 describe('IndiaAQIMap', () => {
-  it('projects India coordinates within SVG bounds', () => {
-    const pt = projectIndiaCoords(28.6139, 77.209);
-    expect(pt.x).toBeGreaterThan(10);
-    expect(pt.x).toBeLessThan(490);
-    expect(pt.y).toBeGreaterThan(10);
-    expect(pt.y).toBeLessThan(550);
+  beforeEach(() => {
+    jest.clearAllMocks();
   });
 
-  it('renders map, toggles heatmap, and handles pin click/keyboard', () => {
+  it('renders live Leaflet map, fetches Open-Meteo heatmap, toggles heatmap, and handles pin click', async () => {
+    mockedApi.fetchIndiaHeatmap.mockResolvedValueOnce({
+      timestamp: '2026-01-01T00:00:00Z',
+      source: 'open-meteo-live',
+      points: [
+        { city: 'Delhi', lat: 28.6139, lon: 77.209, aqi: 186, pm25: 72, pm10: 140 },
+        { city: 'Mumbai', lat: 19.076, lon: 72.8777, aqi: 112, pm25: 41, pm10: 84 },
+      ],
+    });
+
     const onSelect = jest.fn();
     render(
       <ThemeProvider theme={zephyrTheme}>
@@ -37,26 +46,31 @@ describe('IndiaAQIMap', () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByText(/India AQI Heatmap/i)).toBeInTheDocument();
-    expect(screen.getByText(/Delhi · 186/i)).toBeInTheDocument();
+    expect(screen.getByText(/India Live AQI Heatmap/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Live · Open-Meteo')).toBeInTheDocument();
+    });
 
-    const pin = screen.getByLabelText(/Open dashboard for Aarav/i);
+    const pin = screen.getByRole('button');
     fireEvent.click(pin);
     expect(onSelect).toHaveBeenCalledWith('m1');
-
-    fireEvent.keyDown(pin, { key: 'Enter' });
-    expect(onSelect).toHaveBeenCalledTimes(2);
 
     const toggle = screen.getByLabelText('Toggle AQI heatmap');
     fireEvent.click(toggle);
   });
 
-  it('renders cleanly in light mode', () => {
+  it('falls back gracefully on API error and renders light mode tiles', async () => {
+    mockedApi.fetchIndiaHeatmap.mockRejectedValueOnce(new Error('offline'));
     render(
       <ThemeProvider theme={getZephyrTheme('light')}>
         <IndiaAQIMap members={MEMBERS} selectedMemberId={null} onSelectMember={jest.fn()} />
       </ThemeProvider>,
     );
-    expect(screen.getByText('1 family locations tracked')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('tile-layer')).toHaveAttribute(
+        'data-url',
+        expect.stringContaining('voyager'),
+      );
+    });
   });
 });

@@ -36,3 +36,46 @@ jest.mock('framer-motion', () => {
     useTransform: () => 0,
   };
 });
+
+jest.mock('leaflet.heat', () => ({}));
+
+jest.mock('leaflet', () => {
+  const mockLayer = { addTo: jest.fn().mockReturnThis() };
+  return {
+    __esModule: true,
+    default: {
+      heatLayer: jest.fn(() => mockLayer),
+    },
+    heatLayer: jest.fn(() => mockLayer),
+  };
+});
+
+jest.mock('react-leaflet', () => {
+  const React = require('react');
+  const mockMap = { removeLayer: jest.fn() };
+  return {
+    MapContainer: ({ children }: { children: React.ReactNode }) =>
+      React.createElement('div', { 'data-testid': 'leaflet-map' }, children),
+    TileLayer: ({ url }: { url: string }) =>
+      React.createElement('div', { 'data-testid': 'tile-layer', 'data-url': url }),
+    CircleMarker: ({
+      children,
+      eventHandlers,
+    }: {
+      children?: React.ReactNode;
+      eventHandlers?: { click?: () => void };
+    }) =>
+      React.createElement(
+        'div',
+        {
+          'data-testid': 'circle-marker',
+          role: eventHandlers?.click ? 'button' : undefined,
+          onClick: eventHandlers?.click,
+        },
+        children,
+      ),
+    Tooltip: ({ children }: { children?: React.ReactNode }) =>
+      React.createElement('span', null, children),
+    useMap: () => mockMap,
+  };
+});

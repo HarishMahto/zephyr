@@ -61,6 +61,21 @@ export interface FamilyMember {
   uv: UVData;
 }
 
+export interface HeatmapPoint {
+  city: string;
+  lat: number;
+  lon: number;
+  aqi: number;
+  pm25: number;
+  pm10: number;
+}
+
+export interface IndiaHeatmapResponse {
+  timestamp: string;
+  source: string;
+  points: HeatmapPoint[];
+}
+
 export interface AQIForecast {
   date: string;
   aqi: number;

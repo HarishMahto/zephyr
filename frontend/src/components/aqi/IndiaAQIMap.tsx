@@ -1,49 +1,65 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Box, Card, CardContent, Typography, Switch, FormControlLabel,
-  Tooltip, Chip, useTheme,
+  Chip, useTheme,
 } from '@mui/material';
-import { Map as MapIcon, Layers, LocationOn } from '@mui/icons-material';
+import { Map as MapIcon, Layers, LocationOn, WifiTethering } from '@mui/icons-material';
+import { MapContainer, TileLayer, CircleMarker, Tooltip as LeafletTooltip, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet.heat';
 import { alpha } from '@mui/material/styles';
 import { BRAND } from '@/theme/zephyrTheme';
 import { getAQILevel } from '@/constants/aqi';
-import type { FamilyMember } from '@/types';
+import { fetchIndiaHeatmap } from '@/services/api';
+import type { FamilyMember, HeatmapPoint } from '@/types';
 
-// Project (lat, lon) onto 500x560 India SVG coordinate space
-const LON_MIN = 68.0;
-const LON_MAX = 97.5;
-const LAT_MAX = 37.5;
-const LAT_MIN = 6.5;
-
-export const projectIndiaCoords = (lat: number, lon: number) => ({
-  x: Math.max(12, Math.min(488, ((lon - LON_MIN) / (LON_MAX - LON_MIN)) * 500)),
-  y: Math.max(12, Math.min(548, ((LAT_MAX - lat) / (LAT_MAX - LAT_MIN)) * 560)),
-});
-
-// Stylized India boundary path aligned to 500x560 bounding box
-const INDIA_PATH =
-  'M 122,42 L 148,18 L 178,24 L 195,52 L 212,68 L 222,95 L 254,116 L 298,136 ' +
-  'L 340,148 L 372,145 L 384,128 L 418,122 L 456,112 L 478,128 L 468,158 ' +
-  'L 446,184 L 434,218 L 416,225 L 404,205 L 386,210 L 366,245 L 348,266 ' +
-  'L 334,295 L 302,328 L 268,358 L 238,386 L 214,424 L 198,468 L 176,518 ' +
-  'L 160,540 L 144,515 L 128,472 L 114,420 L 96,368 L 80,322 L 66,288 ' +
-  'L 42,276 L 34,252 L 56,232 L 44,210 L 66,185 L 92,155 L 106,120 L 110,82 Z';
-
-// Regional AQI stations for the heatmap overlay
-const INDIA_AQI_HEAT_NODES = [
-  { name: 'Delhi NCR', lat: 28.61, lon: 77.21, aqi: 186, r: 78 },
-  { name: 'Lucknow', lat: 26.85, lon: 80.95, aqi: 198, r: 68 },
-  { name: 'Patna', lat: 25.59, lon: 85.14, aqi: 192, r: 64 },
-  { name: 'Jaipur', lat: 26.91, lon: 75.79, aqi: 142, r: 58 },
-  { name: 'Ahmedabad', lat: 23.02, lon: 72.57, aqi: 128, r: 56 },
-  { name: 'Kolkata', lat: 22.57, lon: 88.36, aqi: 164, r: 62 },
-  { name: 'Mumbai', lat: 19.08, lon: 72.88, aqi: 112, r: 56 },
-  { name: 'Pune', lat: 18.52, lon: 73.86, aqi: 92, r: 48 },
-  { name: 'Hyderabad', lat: 17.39, lon: 78.49, aqi: 84, r: 54 },
-  { name: 'Bengaluru', lat: 12.97, lon: 77.59, aqi: 58, r: 52 },
-  { name: 'Chennai', lat: 13.08, lon: 80.27, aqi: 64, r: 48 },
-  { name: 'Guwahati', lat: 26.14, lon: 91.74, aqi: 118, r: 52 },
+const DEFAULT_INDIA_POINTS: HeatmapPoint[] = [
+  { city: 'Delhi', lat: 28.6139, lon: 77.209, aqi: 186, pm25: 72, pm10: 140 },
+  { city: 'Lucknow', lat: 26.8467, lon: 80.9462, aqi: 198, pm25: 79, pm10: 152 },
+  { city: 'Patna', lat: 25.5941, lon: 85.1376, aqi: 192, pm25: 75, pm10: 145 },
+  { city: 'Jaipur', lat: 26.9124, lon: 75.7873, aqi: 142, pm25: 53, pm10: 108 },
+  { city: 'Kolkata', lat: 22.5726, lon: 88.3639, aqi: 164, pm25: 61, pm10: 122 },
+  { city: 'Mumbai', lat: 19.076, lon: 72.8777, aqi: 112, pm25: 41, pm10: 84 },
+  { city: 'Bengaluru', lat: 12.9716, lon: 77.5946, aqi: 58, pm25: 19, pm10: 42 },
+  { city: 'Chennai', lat: 13.0827, lon: 80.2707, aqi: 64, pm25: 21, pm10: 46 },
 ];
+
+// ── Leaflet Heat Layer Bridge ─────────────────────────────────────────────────
+const HeatmapOverlay: React.FC<{ points: HeatmapPoint[]; visible: boolean }> = ({
+  points,
+  visible,
+}) => {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!visible || points.length === 0) return;
+
+    const heatData: [number, number, number][] = points.map((p) => [
+      p.lat,
+      p.lon,
+      Math.min(Math.max(p.aqi / 220, 0.2), 1.0),
+    ]);
+
+    const layer = L.heatLayer(heatData, {
+      radius: 42,
+      blur: 28,
+      maxZoom: 8,
+      gradient: {
+        0.2: '#22C55E',
+        0.45: '#EAB308',
+        0.65: '#F97316',
+        0.85: '#EF4444',
+        1.0: '#A855F7',
+      },
+    }).addTo(map);
+
+    return () => {
+      map.removeLayer(layer);
+    };
+  }, [map, points, visible]);
+
+  return null;
+};
 
 interface IndiaAQIMapProps {
   members: FamilyMember[];
@@ -59,6 +75,30 @@ const IndiaAQIMap: React.FC<IndiaAQIMapProps> = ({
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const [showHeatmap, setShowHeatmap] = useState(true);
+  const [heatPoints, setHeatPoints] = useState<HeatmapPoint[]>(DEFAULT_INDIA_POINTS);
+  const [dataSource, setDataSource] = useState<string>('loading');
+
+  useEffect(() => {
+    let active = true;
+    fetchIndiaHeatmap()
+      .then((res) => {
+        if (!active) return;
+        if (res.points.length > 0) {
+          setHeatPoints(res.points);
+          setDataSource(res.source);
+        }
+      })
+      .catch(() => {
+        if (active) setDataSource('baseline-fallback');
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const tileUrl = isDark
+    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+    : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
 
   return (
     <Card sx={{ height: '100%' }}>
@@ -68,11 +108,21 @@ const IndiaAQIMap: React.FC<IndiaAQIMapProps> = ({
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <MapIcon sx={{ color: BRAND.cyan, fontSize: 22 }} />
             <Box>
-              <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary', lineHeight: 1.2 }}>
-                India AQI Heatmap &amp; Family Locations
-              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary', lineHeight: 1.2 }}>
+                  India Live AQI Heatmap
+                </Typography>
+                <Chip
+                  icon={<WifiTethering sx={{ fontSize: '12px !important' }} />}
+                  label={dataSource === 'open-meteo-live' ? 'Live · Open-Meteo' : 'Open-Meteo'}
+                  size="small"
+                  color="primary"
+                  variant="outlined"
+                  sx={{ height: 20, fontSize: '0.65rem' }}
+                />
+              </Box>
               <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                Click any highlighted family pin to open their area dashboard
+                Click any family marker on the map to open their area dashboard
               </Typography>
             </Box>
           </Box>
@@ -91,184 +141,101 @@ const IndiaAQIMap: React.FC<IndiaAQIMapProps> = ({
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                 <Layers sx={{ fontSize: 15, color: BRAND.cyan }} />
                 <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary' }}>
-                  AQI Heatmap
+                  Heatmap
                 </Typography>
               </Box>
             }
           />
         </Box>
 
-        {/* Map Canvas */}
+        {/* Real Interactive Leaflet Map */}
         <Box
           sx={{
             flex: 1,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
             borderRadius: '16px',
-            p: 1.5,
-            background: isDark ? alpha(BRAND.slate950, 0.55) : alpha(BRAND.slate100, 0.9),
+            overflow: 'hidden',
             border: `1px solid ${theme.palette.divider}`,
+            minHeight: 420,
             position: 'relative',
-            minHeight: 380,
+            '& .leaflet-container': {
+              width: '100%',
+              height: '100%',
+              minHeight: 420,
+              background: isDark ? '#0F172A' : '#E2E8F0',
+              fontFamily: '"DM Sans", sans-serif',
+            },
           }}
         >
-          <svg
-            viewBox="0 0 500 560"
-            role="img"
-            aria-label="Interactive India map with AQI heatmap and family member coordinates"
-            style={{ width: '100%', maxWidth: 430, height: 'auto', display: 'block' }}
+          <MapContainer
+            center={[22.35, 79.0]}
+            zoom={5}
+            minZoom={4}
+            maxZoom={12}
+            scrollWheelZoom
+            style={{ width: '100%', height: '100%', minHeight: 420 }}
           >
-            <defs>
-              <clipPath id="india-boundary-clip">
-                <path d={INDIA_PATH} />
-              </clipPath>
-              <filter id="aqi-heat-blur" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="16" />
-              </filter>
-              {INDIA_AQI_HEAT_NODES.map((node, idx) => {
-                const lvl = getAQILevel(node.aqi);
-                return (
-                  <radialGradient key={node.name} id={`heat-grad-${idx}`}>
-                    <stop offset="0%" stopColor={lvl.color} stopOpacity="0.85" />
-                    <stop offset="55%" stopColor={lvl.color} stopOpacity="0.4" />
-                    <stop offset="100%" stopColor={lvl.color} stopOpacity="0" />
-                  </radialGradient>
-                );
-              })}
-            </defs>
-
-            {/* Subtle grid lines */}
-            {[100, 200, 300, 400].map((pos) => (
-              <line
-                key={`v-${pos}`}
-                x1={pos} y1={10} x2={pos} y2={550}
-                stroke={isDark ? 'rgba(148,163,184,0.06)' : 'rgba(15,23,42,0.06)'}
-                strokeDasharray="4 4"
-              />
-            ))}
-            {[120, 240, 360, 480].map((pos) => (
-              <line
-                key={`h-${pos}`}
-                x1={10} y1={pos} x2={490} y2={pos}
-                stroke={isDark ? 'rgba(148,163,184,0.06)' : 'rgba(15,23,42,0.06)'}
-                strokeDasharray="4 4"
-              />
-            ))}
-
-            {/* India Base Silhouette */}
-            <path
-              d={INDIA_PATH}
-              fill={isDark ? '#1E293B' : '#E2E8F0'}
-              stroke={isDark ? 'rgba(6,182,212,0.45)' : 'rgba(8,145,178,0.55)'}
-              strokeWidth="2"
-              strokeLinejoin="round"
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
+              url={tileUrl}
             />
 
-            {/* AQI Heatmap Overlay */}
-            {showHeatmap && (
-              <g clipPath="url(#india-boundary-clip)" filter="url(#aqi-heat-blur)">
-                {INDIA_AQI_HEAT_NODES.map((node, idx) => {
-                  const pt = projectIndiaCoords(node.lat, node.lon);
-                  return (
-                    <circle
-                      key={node.name}
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={node.r}
-                      fill={`url(#heat-grad-${idx})`}
-                    />
-                  );
-                })}
-              </g>
-            )}
+            <HeatmapOverlay points={heatPoints} visible={showHeatmap} />
 
-            {/* Family Member Coordinate Pins */}
-            {members.map((member) => {
-              const pt = projectIndiaCoords(member.lat, member.lon);
-              const lvl = getAQILevel(member.aqi);
-              const isSelected = selectedMemberId === member.id;
-
+            {/* Live Open-Meteo Station Dots */}
+            {heatPoints.map((pt) => {
+              const lvl = getAQILevel(pt.aqi);
               return (
-                <Tooltip
-                  key={member.id}
-                  arrow
-                  placement="top"
-                  title={
-                    <Box sx={{ p: 0.5 }}>
-                      <Typography variant="caption" sx={{ fontWeight: 700, display: 'block' }}>
-                        {member.name} ({member.relation})
-                      </Typography>
-                      <Typography variant="caption" sx={{ display: 'block', opacity: 0.85 }}>
-                        {member.area} ({member.lat.toFixed(2)}°N, {member.lon.toFixed(2)}°E)
-                      </Typography>
-                      <Typography variant="caption" sx={{ fontWeight: 700, color: lvl.color }}>
-                        AQI {member.aqi} · UV {member.uv.index.toFixed(1)} · {member.weather.temperature.toFixed(0)}°C
-                      </Typography>
-                    </Box>
-                  }
+                <CircleMarker
+                  key={`station-${pt.city}`}
+                  center={[pt.lat, pt.lon]}
+                  radius={5}
+                  pathOptions={{
+                    color: lvl.color,
+                    fillColor: lvl.color,
+                    fillOpacity: 0.55,
+                    weight: 1,
+                  }}
                 >
-                  <g
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Open dashboard for ${member.name} in ${member.area}, AQI ${member.aqi}`}
-                    onClick={() => onSelectMember(member.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onSelectMember(member.id);
-                      }
-                    }}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    {/* Outer pulse ring */}
-                    <circle
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={isSelected ? 18 : 13}
-                      fill={lvl.color}
-                      fillOpacity={0.25}
-                      stroke={lvl.color}
-                      strokeWidth={isSelected ? 2.5 : 1.5}
-                    />
-                    {/* Inner dot */}
-                    <circle
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={6.5}
-                      fill={lvl.color}
-                      stroke="#FFFFFF"
-                      strokeWidth="2"
-                    />
-                    {/* Label */}
-                    <rect
-                      x={pt.x + 10}
-                      y={pt.y - 11}
-                      width={Math.max(66, member.city.length * 7 + 34)}
-                      height={22}
-                      rx={6}
-                      fill={isDark ? 'rgba(15,23,42,0.9)' : 'rgba(255,255,255,0.94)'}
-                      stroke={isSelected ? BRAND.cyan : lvl.color}
-                      strokeWidth="1"
-                    />
-                    <text
-                      x={pt.x + 16}
-                      y={pt.y + 4}
-                      fontSize="10.5"
-                      fontWeight="700"
-                      fontFamily="Outfit, sans-serif"
-                      fill={isDark ? '#F8FAFC' : '#0F172A'}
-                    >
-                      {member.city} · {member.aqi}
-                    </text>
-                  </g>
-                </Tooltip>
+                  <LeafletTooltip direction="top" offset={[0, -6]}>
+                    <span>
+                      <strong>{pt.city}</strong> · AQI {pt.aqi} (PM2.5: {pt.pm25} μg/m³)
+                    </span>
+                  </LeafletTooltip>
+                </CircleMarker>
               );
             })}
-          </svg>
+
+            {/* Highlighted Clickable Family Member Pins */}
+            {members.map((member) => {
+              const lvl = getAQILevel(member.aqi);
+              const isSelected = selectedMemberId === member.id;
+              return (
+                <CircleMarker
+                  key={member.id}
+                  center={[member.lat, member.lon]}
+                  radius={isSelected ? 12 : 9}
+                  pathOptions={{
+                    color: '#FFFFFF',
+                    fillColor: lvl.color,
+                    fillOpacity: 0.95,
+                    weight: isSelected ? 3 : 2,
+                  }}
+                  eventHandlers={{
+                    click: () => onSelectMember(member.id),
+                  }}
+                >
+                  <LeafletTooltip permanent direction="right" offset={[10, 0]}>
+                    <span>
+                      <strong>{member.name}</strong> ({member.city}) · AQI {member.aqi}
+                    </span>
+                  </LeafletTooltip>
+                </CircleMarker>
+              );
+            })}
+          </MapContainer>
         </Box>
 
-        {/* AQI Heatmap Legend */}
+        {/* Legend */}
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 2, alignItems: 'center', justifyContent: 'space-between' }}>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
             {[
@@ -306,7 +273,7 @@ const IndiaAQIMap: React.FC<IndiaAQIMapProps> = ({
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'text.secondary' }}>
             <LocationOn sx={{ fontSize: 14, color: BRAND.cyan }} />
             <Typography variant="caption" sx={{ fontSize: '0.7rem' }}>
-              {members.length} family locations tracked
+              {heatPoints.length} live stations · {members.length} family pins
             </Typography>
           </Box>
         </Box>

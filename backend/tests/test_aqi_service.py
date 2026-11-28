@@ -98,3 +98,39 @@ def test_aqi_service_fallback_to_open_meteo_and_weather_error():
         assert result.pollutants["o3"] == 45.0
         assert result.weather is None
         assert result.uv is None
+
+
+def test_fetch_india_heatmap_live_cache_and_fallback():
+    """AQIService fetches 24-city Open-Meteo batch heatmap, caches it, and falls back on error."""
+    batch_items = [{"current": {"us_aqi": 150, "pm2_5": 60.0, "pm10": 110.0}} for _ in range(24)]
+    live_resp = MagicMock()
+    live_resp.json.return_value = batch_items
+
+    with patch("app.services.aqi_service.httpx.Client") as mock_http_cls:
+        mock_http = MagicMock()
+        mock_http.__enter__.return_value = mock_http
+        mock_http.get.return_value = live_resp
+        mock_http_cls.return_value = mock_http
+
+        service = AQIService()
+        res1 = service.fetch_india_heatmap()
+        assert res1.source == "open-meteo-live"
+        assert len(res1.points) == 24
+        assert res1.points[0].aqi == 150
+
+        # Cached call
+        res2 = service.fetch_india_heatmap()
+        assert res2.source == "open-meteo-live"
+        assert mock_http.get.call_count == 1
+
+    # Fallback on error
+    with patch("app.services.aqi_service.httpx.Client") as mock_http_cls:
+        mock_http = MagicMock()
+        mock_http.__enter__.return_value = mock_http
+        mock_http.get.side_effect = RuntimeError("timeout")
+        mock_http_cls.return_value = mock_http
+
+        service = AQIService()
+        res_fb = service.fetch_india_heatmap()
+        assert res_fb.source == "baseline-fallback"
+        assert len(res_fb.points) == 24

@@ -1,11 +1,19 @@
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from app.schemas.aqi import AQIData
+from app.schemas.aqi import AQIData, IndiaHeatmapResponse
 from app.services.aqi_service import AQIService
 from app.dependencies import get_aqi_service
 
 router = APIRouter(tags=["AQI"])
+
+
+@router.get("/aqi/india-heatmap", response_model=IndiaHeatmapResponse)
+def get_india_heatmap(
+    aqi_service: AQIService = Depends(get_aqi_service),
+) -> IndiaHeatmapResponse:
+    """Fetch live AQI heatmap points across 24 Indian cities."""
+    return aqi_service.fetch_india_heatmap()
 
 
 @router.get("/aqi", response_model=AQIData)

@@ -1,4 +1,6 @@
-import api, { sendChatMessage, fetchAQI, fetchTips, checkHealth } from './api';
+import api, {
+  sendChatMessage, fetchAQI, fetchIndiaHeatmap, fetchTips, checkHealth,
+} from './api';
 import type { UserProfile } from '@/types';
 
 describe('API Service', () => {
@@ -29,6 +31,15 @@ describe('API Service', () => {
     const res2 = await fetchAQI('Jaipur', 26.91, 75.78);
     expect(getSpy).toHaveBeenCalledWith('/aqi', { params: { city: 'Jaipur', lat: 26.91, lon: 75.78 } });
     expect(res2.aqi).toBe(140);
+  });
+
+  it('fetchIndiaHeatmap gets /aqi/india-heatmap', async () => {
+    const getSpy = jest.spyOn(api, 'get').mockResolvedValueOnce({
+      data: { timestamp: '', source: 'open-meteo-live', points: [] },
+    });
+    const res = await fetchIndiaHeatmap();
+    expect(getSpy).toHaveBeenCalledWith('/aqi/india-heatmap');
+    expect(res.source).toBe('open-meteo-live');
   });
 
   it('fetchTips posts profile to /tips', async () => {

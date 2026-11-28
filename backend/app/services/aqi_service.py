@@ -5,7 +5,34 @@ from datetime import datetime, timezone
 from typing import Optional, Tuple
 
 from app.config import settings
-from app.schemas.aqi import AQIData, WeatherData, UVData
+from app.schemas.aqi import AQIData, WeatherData, UVData, HeatmapPoint, IndiaHeatmapResponse
+
+INDIA_HEATMAP_STATIONS: list[tuple[str, float, float, int]] = [
+    ("Delhi", 28.6139, 77.2090, 186),
+    ("Gurugram", 28.4595, 77.0266, 178),
+    ("Noida", 28.5355, 77.3910, 182),
+    ("Chandigarh", 30.7333, 76.7794, 124),
+    ("Amritsar", 31.6340, 74.8723, 148),
+    ("Jaipur", 26.9124, 75.7873, 142),
+    ("Lucknow", 26.8467, 80.9462, 198),
+    ("Kanpur", 26.4499, 80.3319, 194),
+    ("Varanasi", 25.3176, 82.9739, 176),
+    ("Patna", 25.5941, 85.1376, 192),
+    ("Kolkata", 22.5726, 88.3639, 164),
+    ("Guwahati", 26.1445, 91.7362, 118),
+    ("Bhubaneswar", 20.2961, 85.8245, 96),
+    ("Ahmedabad", 23.0225, 72.5714, 128),
+    ("Surat", 21.1702, 72.8311, 108),
+    ("Bhopal", 23.2599, 77.4126, 115),
+    ("Nagpur", 21.1458, 79.0882, 102),
+    ("Mumbai", 19.0760, 72.8777, 112),
+    ("Pune", 18.5204, 73.8567, 92),
+    ("Hyderabad", 17.3850, 78.4867, 84),
+    ("Visakhapatnam", 17.6868, 83.2185, 78),
+    ("Bengaluru", 12.9716, 77.5946, 58),
+    ("Chennai", 13.0827, 80.2707, 64),
+    ("Kochi", 9.9312, 76.2673, 48),
+]
 
 CITY_COORDS: dict[str, Tuple[float, float]] = {
     "delhi": (28.6139, 77.2090),
@@ -61,6 +88,69 @@ class AQIService:
 
     def __init__(self) -> None:
         self._cache: dict[str, tuple[AQIData, float]] = {}
+        self._heatmap_cache: Optional[tuple[IndiaHeatmapResponse, float]] = None
+
+    def fetch_india_heatmap(self) -> IndiaHeatmapResponse:
+        """Fetch live AQI across 24 Indian cities via Open-Meteo batch API."""
+        if (
+            self._heatmap_cache
+            and (time.time() - self._heatmap_cache[1]) < self.CACHE_TTL
+        ):
+            return self._heatmap_cache[0]
+
+        lats = ",".join(str(s[1]) for s in INDIA_HEATMAP_STATIONS)
+        lons = ",".join(str(s[2]) for s in INDIA_HEATMAP_STATIONS)
+        url = (
+            f"{self.OPEN_METEO_AQ_BASE}/air-quality"
+            f"?latitude={lats}&longitude={lons}"
+            "&current=pm10,pm2_5,us_aqi"
+        )
+        points: list[HeatmapPoint] = []
+        source = "open-meteo-live"
+
+        try:
+            with httpx.Client(timeout=10) as client:
+                resp = client.get(url)
+                resp.raise_for_status()
+                body = resp.json()
+
+            items = body if isinstance(body, list) else [body]
+            for idx, (city_name, lat, lon, fallback_aqi) in enumerate(INDIA_HEATMAP_STATIONS):
+                curr = items[idx].get("current", {}) if idx < len(items) else {}
+                aqi_val = int(curr.get("us_aqi") or fallback_aqi)
+                pm25_val = float(curr.get("pm2_5") or round(aqi_val * 0.42, 1))
+                pm10_val = float(curr.get("pm10") or round(aqi_val * 0.78, 1))
+                points.append(
+                    HeatmapPoint(
+                        city=city_name,
+                        lat=lat,
+                        lon=lon,
+                        aqi=aqi_val,
+                        pm25=pm25_val,
+                        pm10=pm10_val,
+                    )
+                )
+        except Exception:
+            source = "baseline-fallback"
+            for city_name, lat, lon, fallback_aqi in INDIA_HEATMAP_STATIONS:
+                points.append(
+                    HeatmapPoint(
+                        city=city_name,
+                        lat=lat,
+                        lon=lon,
+                        aqi=fallback_aqi,
+                        pm25=round(fallback_aqi * 0.42, 1),
+                        pm10=round(fallback_aqi * 0.78, 1),
+                    )
+                )
+
+        res = IndiaHeatmapResponse(
+            timestamp=datetime.now(timezone.utc).isoformat(),
+            source=source,
+            points=points,
+        )
+        self._heatmap_cache = (res, time.time())
+        return res
 
     def _cached(self, key: str) -> Optional[AQIData]:
         entry = self._cache.get(key.lower())

@@ -29,6 +29,21 @@ class UVData(BaseModel):
     level: str
 
 
+class HeatmapPoint(BaseModel):
+    city: str
+    lat: float
+    lon: float
+    aqi: int
+    pm25: float
+    pm10: float
+
+
+class IndiaHeatmapResponse(BaseModel):
+    timestamp: str
+    source: str
+    points: List[HeatmapPoint]
+
+
 class AQIData(BaseModel):
     city: str
     aqi: int

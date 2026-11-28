@@ -11,6 +11,10 @@ import { useProfileStore } from '@/store/profileStore';
 import { useAQIStore } from '@/store/aqiStore';
 import { useChatStore } from '@/store/chatStore';
 import { useFamilyStore } from '@/store/familyStore';
+import * as api from '@/services/api';
+
+jest.mock('@/services/api');
+const mockedApi = api as jest.Mocked<typeof api>;
 
 jest.mock('react-countup', () => ({
   __esModule: true,
@@ -40,6 +44,11 @@ const wrap = (ui: React.ReactElement, mode: 'dark' | 'light' = 'dark') =>
 
 describe('Pages', () => {
   beforeEach(() => {
+    mockedApi.fetchIndiaHeatmap.mockResolvedValue({
+      timestamp: '2026-01-01T00:00:00Z',
+      source: 'open-meteo-live',
+      points: [{ city: 'Delhi', lat: 28.6139, lon: 77.209, aqi: 186, pm25: 72, pm10: 140 }],
+    });
     useAQIStore.setState({
       data: {
         city: 'Delhi',
@@ -72,7 +81,7 @@ describe('Pages', () => {
     useFamilyStore.setState({ selectedMemberId: null });
     wrap(<DashboardPage />);
     expect(screen.getByText('Family Summary Dashboard')).toBeInTheDocument();
-    expect(screen.getByText(/India AQI Heatmap/i)).toBeInTheDocument();
+    expect(screen.getByText(/India Live AQI Heatmap/i)).toBeInTheDocument();
 
     // Click a member card in Summary View to open Member Detail Dashboard
     const members = useFamilyStore.getState().members;
@@ -82,8 +91,8 @@ describe('Pages', () => {
 
     // Go back to Summary View and click a map pin
     fireEvent.click(screen.getByText('Back to Family Summary'));
-    const mapPin = screen.getAllByLabelText(`Open dashboard for ${members[0].name} in ${members[0].area}, AQI ${members[0].aqi}`)[0];
-    fireEvent.click(mapPin);
+    const mapPins = screen.getAllByTestId('circle-marker').filter((el: HTMLElement) => el.getAttribute('role') === 'button');
+    fireEvent.click(mapPins[0]);
     expect(screen.getByText(`${members[0].name}'s Area Dashboard`)).toBeInTheDocument();
 
     // Click Edit Profile inside Member Detail View and complete it
