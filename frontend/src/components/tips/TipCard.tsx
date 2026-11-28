@@ -36,11 +36,14 @@ const TipCard: React.FC<TipCardProps> = ({ tip, index = 0 }) => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1, duration: 0.4 }}
       whileHover={{ y: -4 }}
-      style={{ height: '100%' }}
+      style={{ height: '100%', width: '100%', display: 'flex' }}
     >
       <Card
         sx={{
+          width: '100%',
           height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
           border: `1px solid ${alpha(meta.color, 0.15)}`,
           '&:hover': {
             border: `1px solid ${alpha(meta.color, 0.4)}`,
@@ -106,6 +109,10 @@ const TipCard: React.FC<TipCardProps> = ({ tip, index = 0 }) => {
           <Box
             sx={{
               p: 1.5,
+              minHeight: 62,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
               borderRadius: '10px',
               background: 'rgba(16,185,129,0.08)',
               border: '1px solid rgba(16,185,129,0.2)',

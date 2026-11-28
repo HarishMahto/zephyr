@@ -221,9 +221,9 @@ const DashboardPage: React.FC = () => {
               </Box>
 
               {activeTab === 0 && (
-                <Grid container spacing={2.5}>
+                <Grid container spacing={2.5} alignItems="stretch">
                   {DEMO_TIPS.map((tip, i) => (
-                    <Grid key={tip.id} item xs={12} sm={6} xl={4}>
+                    <Grid key={tip.id} item xs={12} sm={6} xl={4} sx={{ display: 'flex' }}>
                       <TipCard tip={tip} index={i} />
                     </Grid>
                   ))}
