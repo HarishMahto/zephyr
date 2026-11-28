@@ -1,0 +1,26 @@
+from pydantic import BaseModel
+from typing import Optional, Dict, List
+
+
+class PollutantData(BaseModel):
+    pm25: Optional[float] = None
+    pm10: Optional[float] = None
+    no2: Optional[float] = None
+    o3: Optional[float] = None
+    co: Optional[float] = None
+    so2: Optional[float] = None
+
+
+class AQIForecast(BaseModel):
+    date: str
+    aqi: int
+
+
+class AQIData(BaseModel):
+    city: str
+    aqi: int
+    dominantPollutant: str
+    timestamp: str
+    pollutants: Dict[str, float]
+    forecast: Optional[List[AQIForecast]] = None
+    station: Optional[str] = None

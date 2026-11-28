@@ -1,0 +1,37 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
+
+from app.config import settings
+from app.routers import chat, aqi, tips, health
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Application lifespan: startup + shutdown."""
+    yield
+
+
+app = FastAPI(
+    title="Zephyr API",
+    description="GenAI-powered air pollution assistant backend",
+    version="1.0.0",
+    lifespan=lifespan,
+    docs_url="/api/docs" if settings.ENVIRONMENT == "development" else None,
+    redoc_url=None,
+)
+
+# ── CORS ──────────────────────────────────────────────────────────────────────
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.ALLOWED_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
+)
+
+# ── Routers ───────────────────────────────────────────────────────────────────
+app.include_router(health.router, prefix="/api")
+app.include_router(chat.router, prefix="/api")
+app.include_router(aqi.router, prefix="/api")
+app.include_router(tips.router, prefix="/api")

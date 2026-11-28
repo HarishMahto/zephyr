@@ -1,0 +1,63 @@
+// Chat types
+export interface Message {
+  id: string;
+  sender: 'user' | 'assistant';
+  text: string;
+  timestamp: Date;
+  isStreaming?: boolean;
+}
+
+export interface ChatRequest {
+  message: string;
+  sessionId: string;
+  userProfile?: UserProfile;
+  currentAQI?: number;
+  city?: string;
+}
+
+export interface ChatResponse {
+  reply: string;
+  sessionId: string;
+}
+
+// AQI types
+export interface AQIData {
+  city: string;
+  aqi: number;
+  dominantPollutant: string;
+  timestamp: string;
+  pollutants: Partial<Record<string, number>>;
+  forecast?: AQIForecast[];
+  station?: string;
+  coordinates?: { lat: number; lon: number };
+}
+
+export interface AQIForecast {
+  date: string;
+  aqi: number;
+}
+
+// Profile types
+export interface UserProfile {
+  city: string;
+  familySize: number;
+  hasChildren: boolean;
+  hasElderly: boolean;
+  commuteType: 'car' | 'bike' | 'public' | 'walk' | 'wfh';
+  heatingType: 'wood' | 'gas' | 'electric' | 'none';
+  isWFH: boolean;
+  lifestyle: 'active' | 'moderate' | 'sedentary';
+  concerns: string[];
+}
+
+// Tips types
+export interface Tip {
+  id: string;
+  category: 'morning' | 'indoor' | 'commute' | 'sustainable' | 'health';
+  title: string;
+  description: string;
+  impact: string;
+  co2Saved?: number;
+  difficulty: 'easy' | 'medium' | 'hard';
+  tags: string[];
+}
