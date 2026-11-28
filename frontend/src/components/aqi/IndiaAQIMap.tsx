@@ -125,9 +125,7 @@ const IndiaAQIMap: React.FC<IndiaAQIMapProps> = ({
     };
   }, []);
 
-  const tileUrl = isDark
-    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-    : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+  const tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
   return (
     <Card sx={{ height: '100%' }}>
@@ -192,6 +190,9 @@ const IndiaAQIMap: React.FC<IndiaAQIMapProps> = ({
               background: isDark ? '#0F172A' : '#E2E8F0',
               fontFamily: '"DM Sans", sans-serif',
             },
+            '& .leaflet-tile-pane': isDark
+              ? { filter: 'invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%)' }
+              : {},
           }}
         >
           <MapContainer
@@ -203,7 +204,7 @@ const IndiaAQIMap: React.FC<IndiaAQIMapProps> = ({
             style={{ width: '100%', height: '460px' }}
           >
             <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
               url={tileUrl}
             />
 

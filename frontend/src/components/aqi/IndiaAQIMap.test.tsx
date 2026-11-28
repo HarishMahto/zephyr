@@ -75,7 +75,7 @@ describe('IndiaAQIMap', () => {
     await waitFor(() => {
       expect(screen.getByTestId('tile-layer')).toHaveAttribute(
         'data-url',
-        expect.stringContaining('voyager'),
+        expect.stringContaining('openstreetmap.org'),
       );
     });
   });
