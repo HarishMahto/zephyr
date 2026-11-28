@@ -89,6 +89,7 @@ const FeatureCard: React.FC<FeatureCardProps> = ({ icon, title, description, col
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true }}
     transition={{ delay, duration: 0.5 }}
+    style={{ height: '100%' }}
   >
     <Card
       sx={{

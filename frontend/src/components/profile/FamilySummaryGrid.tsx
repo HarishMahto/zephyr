@@ -100,6 +100,7 @@ const FamilySummaryGrid: React.FC<FamilySummaryGridProps> = ({
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.06 }}
+                style={{ height: '100%' }}
               >
                 <Card
                   onClick={() => onSelectMember(member.id)}
@@ -113,6 +114,9 @@ const FamilySummaryGrid: React.FC<FamilySummaryGridProps> = ({
                     }
                   }}
                   sx={{
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
                     cursor: 'pointer',
                     border: isSelected
                       ? `2px solid ${BRAND.cyan}`

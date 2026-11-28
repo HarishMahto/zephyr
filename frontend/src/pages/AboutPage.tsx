@@ -65,6 +65,7 @@ const AboutPage: React.FC = () => {
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
+                style={{ height: '100%' }}
               >
                 <Card sx={{ height: '100%' }}>
                   <CardContent sx={{ p: 3 }}>

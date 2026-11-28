@@ -36,6 +36,7 @@ const TipCard: React.FC<TipCardProps> = ({ tip, index = 0 }) => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1, duration: 0.4 }}
       whileHover={{ y: -4 }}
+      style={{ height: '100%' }}
     >
       <Card
         sx={{
