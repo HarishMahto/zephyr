@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import {
   Box, Container, Grid, Typography, Card, CardContent,
-  Chip, Button, Tab, Tabs, Divider, Skeleton,
+  Button, Tab, Tabs,
 } from '@mui/material';
-import { Dashboard, Air, Lightbulb, Person, Refresh } from '@mui/icons-material';
+import { Dashboard, Air, Lightbulb, Person } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import AQICard from '@/components/aqi/AQICard';
 import TipCard from '@/components/tips/TipCard';

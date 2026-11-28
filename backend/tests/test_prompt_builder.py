@@ -20,8 +20,15 @@ def test_prompt_includes_aqi_context():
 
 def test_prompt_includes_profile():
     """Prompt includes user profile when provided."""
-    profile = {"familySize": 4, "hasChildren": True, "hasElderly": False,
-               "commuteType": "car", "heatingType": "gas", "lifestyle": "active", "concerns": ["health"]}
+    profile = {
+        "familySize": 4,
+        "hasChildren": True,
+        "hasElderly": False,
+        "commuteType": "car",
+        "heatingType": "gas",
+        "lifestyle": "active",
+        "concerns": ["health"],
+    }
     prompt = build_system_prompt(city="Mumbai", aqi=100, user_profile=profile)
     assert "USER PROFILE" in prompt
     assert "car" in prompt

@@ -1,13 +1,13 @@
 import React, { useRef } from 'react';
 import {
   Box, Typography, Button, Container, Grid, Card,
-  CardContent, Chip, useTheme,
+  CardContent, Chip,
 } from '@mui/material';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   Air, Chat, Dashboard, Shield, Bolt, People,
-  ArrowForward, WifiTethering, Eco,
+  ArrowForward, WifiTethering, Spa,
 } from '@mui/icons-material';
 import { TypeAnimation } from 'react-type-animation';
 import CountUp from 'react-countup';
@@ -483,7 +483,7 @@ const HomePage: React.FC = () => {
                 color: BRAND.violet, delay: 0.2,
               },
               {
-                icon: <Eco sx={{ fontSize: 28 }} />,
+                icon: <Spa sx={{ fontSize: 28 }} />,
                 title: 'Personalised Eco Tips',
                 description: 'Actionable daily tips organized by category: morning routines, indoor air, commute alternatives, and sustainable product swaps.',
                 color: BRAND.emerald, delay: 0.3,

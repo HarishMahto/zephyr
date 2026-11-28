@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   AppBar, Toolbar, Typography, Button, IconButton,
   Drawer, List, ListItem, ListItemButton, ListItemIcon,
-  ListItemText, Box, useScrollTrigger, Fade, Chip,
+  ListItemText, Box, Chip,
 } from '@mui/material';
 import {
   Home, Chat, Dashboard, Info, Menu as MenuIcon,

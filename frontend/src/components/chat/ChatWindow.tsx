@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Box, Typography, TextField, IconButton, Paper,
-  Chip, Avatar, Tooltip, Fade, CircularProgress,
+  Box, Typography, TextField, IconButton,
+  Chip, Avatar, Tooltip, CircularProgress,
 } from '@mui/material';
 import {
   Send, DeleteOutline, Air, Person, ContentCopy,

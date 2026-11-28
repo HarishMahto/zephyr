@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import {
   Box, Typography, TextField, Button, Stepper, Step, StepLabel,
-  FormControl, FormLabel, RadioGroup, FormControlLabel, Radio,
-  Checkbox, FormGroup, Chip, Slider, Paper,
+  FormControlLabel, Checkbox, FormGroup, Chip, Slider,
 } from '@mui/material';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LocationOn, Family, DirectionsCar, LocalFireDepartment, NavigateNext, NavigateBefore, Check } from '@mui/icons-material';
+import { LocationOn, People, DirectionsCar, NavigateNext, NavigateBefore, Check } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
 import { BRAND } from '@/theme/zephyrTheme';
 import { useProfileStore } from '@/store/profileStore';
@@ -94,7 +93,7 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ onComplete }) => {
     1: (
       <Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
-          <Family sx={{ color: BRAND.cyan }} />
+          <People sx={{ color: BRAND.cyan }} />
           <Typography variant="h6" sx={{ fontWeight: 700 }}>Tell us about your household</Typography>
         </Box>
         <Box sx={{ mb: 3 }}>

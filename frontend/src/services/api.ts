@@ -1,10 +1,9 @@
 import axios from 'axios';
 import type { ChatRequest, ChatResponse, AQIData, Tip, UserProfile } from '@/types';
-
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api';
+import { API_BASE_URL } from '@/config/env';
 
 const api = axios.create({
-  baseURL: BASE_URL,
+  baseURL: API_BASE_URL,
   timeout: 30000,
   headers: { 'Content-Type': 'application/json' },
 });

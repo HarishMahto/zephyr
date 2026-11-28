@@ -1,7 +1,7 @@
 """Shared pytest fixtures."""
 import pytest
 from fastapi.testclient import TestClient
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 from app.main import app
 from app.dependencies import get_gemini_service, get_aqi_service

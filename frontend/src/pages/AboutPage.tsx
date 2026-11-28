@@ -3,7 +3,7 @@ import {
   Box, Container, Typography, Grid, Card, CardContent,
   Chip, Divider, Link as MuiLink,
 } from '@mui/material';
-import { GitHub, OpenInNew, Air, Shield, Eco } from '@mui/icons-material';
+import { OpenInNew, Air, Shield, Spa } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import { alpha } from '@mui/material/styles';
 import { BRAND } from '@/theme/zephyrTheme';
@@ -52,7 +52,7 @@ const AboutPage: React.FC = () => (
               content: 'Zephyr combines real-time AQI data from 11,000+ global monitoring stations with Google Gemini AI to deliver hyper-personalized, context-aware guidance — not generic advice — for each unique family situation.',
             },
             {
-              icon: <Eco />, color: BRAND.emerald,
+              icon: <Spa />, color: BRAND.emerald,
               title: 'The Impact',
               content: 'By helping families understand and act on air quality data, Zephyr aims to prevent pollution-related illness and inspire sustainable behavioral change that reduces overall urban air pollution.',
             },

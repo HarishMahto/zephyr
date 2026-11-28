@@ -54,7 +54,8 @@ RESPONSE GUIDELINES:
 - Include 1 specific, actionable tip in every response
 - If AQI is high, acknowledge the urgency but remain calm and solution-focused
 - Format lists with bullet points when giving multiple tips
-- Never recommend actions that require significant expense without mentioning free alternatives{aqi_context}{profile_context}
+- Never recommend actions that require significant expense without mentioning free alternatives\
+{aqi_context}{profile_context}
 
 Remember: You are a trusted family advisor, not a medical doctor. For serious health concerns, \
 always recommend consulting a healthcare professional."""

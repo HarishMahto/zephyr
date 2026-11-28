@@ -1,0 +1,45 @@
+import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { ThemeProvider } from '@mui/material/styles';
+import zephyrTheme from '@/theme/zephyrTheme';
+import Navbar from './Navbar';
+
+describe('Navbar', () => {
+  const renderNavbar = (initialRoute = '/') =>
+    render(
+      <ThemeProvider theme={zephyrTheme}>
+        <MemoryRouter initialEntries={[initialRoute]}>
+          <Navbar />
+        </MemoryRouter>
+      </ThemeProvider>,
+    );
+
+  it('renders brand logo and navigation links', () => {
+    renderNavbar('/');
+    expect(screen.getByText('Zephyr')).toBeInTheDocument();
+    expect(screen.getByText('Home')).toBeInTheDocument();
+    expect(screen.getByText('Dashboard')).toBeInTheDocument();
+    expect(screen.getByText('AI Chat')).toBeInTheDocument();
+    expect(screen.getByText('About')).toBeInTheDocument();
+    expect(screen.getByText('Ask Zephyr')).toBeInTheDocument();
+  });
+
+  it('opens and closes mobile drawer and handles scroll', () => {
+    renderNavbar('/dashboard');
+    Object.defineProperty(window, 'scrollY', { value: 50, writable: true });
+    fireEvent.scroll(window);
+
+    const menuBtn = screen.getByLabelText('Open menu');
+    fireEvent.click(menuBtn);
+    expect(screen.getAllByText('Zephyr').length).toBeGreaterThanOrEqual(1);
+
+    // Click a link inside the drawer to close it
+    const homeLinks = screen.getAllByText('Home');
+    fireEvent.click(homeLinks[homeLinks.length - 1]);
+
+    // Re-open and close via Drawer Close button
+    fireEvent.click(menuBtn);
+    const closeIcon = document.querySelector('[data-testid="CloseIcon"]')?.closest('button');
+    if (closeIcon) fireEvent.click(closeIcon);
+  });
+});

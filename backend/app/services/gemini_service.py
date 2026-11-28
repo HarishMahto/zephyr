@@ -56,8 +56,8 @@ class GeminiService:
                 max_output_tokens=1024,
                 safety_settings=[
                     genai_types.SafetySetting(
-                        category="HARM_CATEGORY_HARASSMENT",
-                        threshold="BLOCK_MEDIUM_AND_ABOVE",
+                        category=genai_types.HarmCategory.HARM_CATEGORY_HARASSMENT,
+                        threshold=genai_types.HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
                     ),
                 ],
             ),

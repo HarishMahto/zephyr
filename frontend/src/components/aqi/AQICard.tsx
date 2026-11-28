@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import {
-  Box, Typography, Card, CardContent, Grid,
+  Box, Typography, Card, CardContent,
   Skeleton, Chip, LinearProgress, Tooltip, IconButton,
 } from '@mui/material';
 import { Refresh, LocationOn, AccessTime, Air } from '@mui/icons-material';
@@ -91,7 +91,6 @@ const PollutantRow: React.FC<{
               sx={{
                 color: BRAND.slate400, fontWeight: 600,
                 fontSize: '0.78rem', cursor: 'default',
-                dangerouslySetInnerHTML: undefined,
               }}
               dangerouslySetInnerHTML={{ __html: label }}
             />
@@ -135,8 +134,6 @@ const AQICard: React.FC = () => {
     const city = profile?.city ?? 'Delhi';
     loadAQI(city);
   }, [loadAQI, profile?.city]);
-
-  const level = data ? getAQILevel(data.aqi) : null;
 
   if (isLoading && !data) {
     return (

@@ -1,5 +1,4 @@
 """Tests for chat router."""
-import pytest
 
 
 def test_chat_success(client):

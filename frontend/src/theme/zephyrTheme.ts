@@ -13,7 +13,9 @@ const BRAND = {
   slate800: '#1E293B',
   slate700: '#334155',
   slate600: '#475569',
+  slate500: '#64748B',
   slate400: '#94A3B8',
+  slate300: '#CBD5E1',
   slate200: '#E2E8F0',
   white: '#F8FAFC',
 };
@@ -127,7 +129,7 @@ const zephyrTheme = createTheme({
     `0 8px 32px ${alpha(BRAND.violet, 0.25)}`,
     `0 0 40px ${alpha(BRAND.cyan, 0.15)}`,
     ...Array(15).fill('none'),
-  ] as any,
+  ] as unknown as import('@mui/material/styles').Shadows,
 
   components: {
     // ── Global baseline ──────────────────────────────────────────────────

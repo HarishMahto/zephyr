@@ -91,7 +91,8 @@ class AQIService:
         url = (
             f"{self.OPEN_METEO_BASE}/air-quality"
             f"?latitude={lat}&longitude={lon}"
-            f"&current=pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,european_aqi"
+            "&current=pm10,pm2_5,carbon_monoxide,"
+            "nitrogen_dioxide,sulphur_dioxide,ozone,european_aqi"
         )
         with httpx.Client(timeout=10) as client:
             resp = client.get(url)

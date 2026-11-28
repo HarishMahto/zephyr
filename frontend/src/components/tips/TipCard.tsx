@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Box, Typography, Card, CardContent, Chip, Tooltip, Grid,
+  Box, Typography, Card, CardContent, Chip,
 } from '@mui/material';
 import { motion } from 'framer-motion';
 import { alpha } from '@mui/material/styles';
