@@ -51,23 +51,23 @@ const WeatherBackground: React.FC<WeatherBackgroundProps> = ({
 
   const backdropGradient: Record<WeatherScene, string> = {
     rain: isDark
-      ? 'linear-gradient(180deg, rgba(15,23,42,0.92) 0%, rgba(30,58,138,0.28) 60%, rgba(15,23,42,0.95) 100%)'
-      : 'linear-gradient(180deg, rgba(219,234,254,0.65) 0%, rgba(147,197,253,0.35) 60%, rgba(241,245,249,0.75) 100%)',
+      ? 'linear-gradient(180deg, rgba(15,23,42,0.42) 0%, rgba(30,58,138,0.18) 60%, rgba(15,23,42,0.52) 100%)'
+      : 'linear-gradient(180deg, rgba(219,234,254,0.28) 0%, rgba(147,197,253,0.16) 60%, rgba(241,245,249,0.35) 100%)',
     storm: isDark
-      ? 'linear-gradient(180deg, rgba(15,23,42,0.95) 0%, rgba(49,46,129,0.42) 55%, rgba(15,23,42,0.96) 100%)'
-      : 'linear-gradient(180deg, rgba(199,210,254,0.65) 0%, rgba(129,140,248,0.3) 55%, rgba(226,232,240,0.8) 100%)',
+      ? 'linear-gradient(180deg, rgba(15,23,42,0.45) 0%, rgba(49,46,129,0.22) 55%, rgba(15,23,42,0.55) 100%)'
+      : 'linear-gradient(180deg, rgba(199,210,254,0.28) 0%, rgba(129,140,248,0.16) 55%, rgba(226,232,240,0.36) 100%)',
     windy: isDark
-      ? 'linear-gradient(135deg, rgba(6,182,212,0.14) 0%, rgba(15,23,42,0.9) 55%, rgba(20,184,166,0.14) 100%)'
-      : 'linear-gradient(135deg, rgba(165,243,252,0.5) 0%, rgba(240,249,255,0.75) 55%, rgba(153,246,228,0.45) 100%)',
+      ? 'linear-gradient(135deg, rgba(6,182,212,0.12) 0%, rgba(15,23,42,0.42) 55%, rgba(20,184,166,0.12) 100%)'
+      : 'linear-gradient(135deg, rgba(165,243,252,0.22) 0%, rgba(240,249,255,0.32) 55%, rgba(153,246,228,0.22) 100%)',
     sunny: isDark
-      ? 'radial-gradient(circle at 85% 12%, rgba(245,158,11,0.22) 0%, rgba(234,179,8,0.08) 32%, transparent 65%)'
-      : 'radial-gradient(circle at 85% 12%, rgba(251,191,36,0.38) 0%, rgba(253,224,71,0.18) 35%, transparent 70%)',
+      ? 'radial-gradient(circle at 85% 12%, rgba(245,158,11,0.18) 0%, rgba(234,179,8,0.06) 35%, rgba(15,23,42,0.35) 75%)'
+      : 'radial-gradient(circle at 85% 12%, rgba(251,191,36,0.24) 0%, rgba(253,224,71,0.12) 38%, rgba(255,255,255,0.22) 75%)',
     fog: isDark
-      ? 'linear-gradient(180deg, rgba(71,85,105,0.28) 0%, rgba(30,41,59,0.72) 50%, rgba(51,65,85,0.35) 100%)'
-      : 'linear-gradient(180deg, rgba(203,213,225,0.65) 0%, rgba(226,232,240,0.75) 50%, rgba(241,245,249,0.85) 100%)',
+      ? 'linear-gradient(180deg, rgba(71,85,105,0.22) 0%, rgba(30,41,59,0.38) 50%, rgba(51,65,85,0.28) 100%)'
+      : 'linear-gradient(180deg, rgba(203,213,225,0.28) 0%, rgba(226,232,240,0.35) 50%, rgba(241,245,249,0.4) 100%)',
     cloudy: isDark
-      ? 'linear-gradient(180deg, rgba(30,41,59,0.75) 0%, rgba(59,130,246,0.1) 50%, rgba(15,23,42,0.9) 100%)'
-      : 'linear-gradient(180deg, rgba(224,242,254,0.6) 0%, rgba(241,245,249,0.8) 100%)',
+      ? 'linear-gradient(180deg, rgba(30,41,59,0.35) 0%, rgba(59,130,246,0.08) 50%, rgba(15,23,42,0.48) 100%)'
+      : 'linear-gradient(180deg, rgba(224,242,254,0.25) 0%, rgba(241,245,249,0.35) 100%)',
   };
 
   return (
@@ -90,7 +90,7 @@ const WeatherBackground: React.FC<WeatherBackgroundProps> = ({
           backgroundImage: `url(/weather/${scene}.jpg)`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          opacity: isDark ? 0.42 : 0.35,
+          opacity: isDark ? 0.72 : 0.62,
           transition: 'opacity 0.6s ease, background-image 0.6s ease',
         }}
       />
