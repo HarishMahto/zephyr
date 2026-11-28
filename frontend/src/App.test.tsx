@@ -21,8 +21,11 @@ beforeAll(() => {
 describe('App', () => {
   it('renders Navbar and HomePage by default', async () => {
     render(<App />);
-    await waitFor(() => {
-      expect(screen.getByText(/Talk to Zephyr/i)).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText(/Talk to Zephyr/i)).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
   });
 });

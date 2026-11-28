@@ -10,6 +10,7 @@ import {
 import { motion } from 'framer-motion';
 import AQICard from '@/components/aqi/AQICard';
 import WeatherUVCard from '@/components/aqi/WeatherUVCard';
+import WeatherBackground from '@/components/aqi/WeatherBackground';
 import IndiaAQIMap from '@/components/aqi/IndiaAQIMap';
 import FamilySummaryGrid from '@/components/profile/FamilySummaryGrid';
 import TipCard from '@/components/tips/TipCard';
@@ -132,8 +133,12 @@ const DashboardPage: React.FC = () => {
         : activeMember.uv;
 
     return (
-      <Box component="main" sx={{ pt: 10, pb: 8 }}>
-        <Container maxWidth="xl" sx={{ px: { xs: 2, md: 3 } }}>
+      <Box component="main" sx={{ pt: 10, pb: 8, position: 'relative', minHeight: '100vh' }}>
+        <WeatherBackground
+          condition={memberWeather.condition}
+          windSpeed={memberWeather.windSpeed}
+        />
+        <Container maxWidth="xl" sx={{ px: { xs: 2, md: 3 }, position: 'relative', zIndex: 1 }}>
           {/* Header */}
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
             <Box>
