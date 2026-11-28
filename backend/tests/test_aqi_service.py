@@ -1,12 +1,27 @@
 """Tests for AQIService."""
 from unittest.mock import MagicMock, patch
-from app.services.aqi_service import AQIService
+from app.services.aqi_service import AQIService, _uv_level, _weather_condition
+
+
+def test_uv_level_and_weather_condition_helpers():
+    assert _uv_level(1.5) == "Low"
+    assert _uv_level(4.0) == "Moderate"
+    assert _uv_level(6.5) == "High"
+    assert _uv_level(9.0) == "Very High"
+    assert _uv_level(12.0) == "Extreme"
+
+    assert _weather_condition(0) == "Clear Sky"
+    assert _weather_condition(2) == "Partly Cloudy"
+    assert _weather_condition(45) == "Fog / Haze"
+    assert _weather_condition(61) == "Rain"
+    assert _weather_condition(95) == "Thunderstorm"
+    assert _weather_condition(999) == "Cloudy"
 
 
 def test_aqi_service_waqi_success_and_cache():
-    """AQIService fetches from WAQI and caches result."""
-    mock_resp = MagicMock()
-    mock_resp.json.return_value = {
+    """AQIService fetches from WAQI + weather/UV and caches result."""
+    waqi_resp = MagicMock()
+    waqi_resp.json.return_value = {
         "status": "ok",
         "data": {
             "aqi": 155,
@@ -19,11 +34,22 @@ def test_aqi_service_waqi_success_and_cache():
             },
         },
     }
+    weather_resp = MagicMock()
+    weather_resp.json.return_value = {
+        "current": {
+            "temperature_2m": 18.5,
+            "relative_humidity_2m": 62,
+            "wind_speed_10m": 7.4,
+            "weather_code": 45,
+            "uv_index": 3.2,
+        },
+        "daily": {"uv_index_max": [5.1]},
+    }
 
     with patch("app.services.aqi_service.httpx.Client") as mock_http_cls:
         mock_http = MagicMock()
         mock_http.__enter__.return_value = mock_http
-        mock_http.get.return_value = mock_resp
+        mock_http.get.side_effect = [waqi_resp, weather_resp]
         mock_http_cls.return_value = mock_http
 
         service = AQIService()
@@ -31,15 +57,19 @@ def test_aqi_service_waqi_success_and_cache():
         assert result1.aqi == 155
         assert result1.city == "Delhi, India"
         assert result1.pollutants["pm25"] == 65.2
+        assert result1.weather is not None
+        assert result1.weather.condition == "Fog / Haze"
+        assert result1.uv is not None
+        assert result1.uv.level == "Moderate"
 
-        # Second call hits cache — no additional HTTP call
+        # Second call hits cache — no additional HTTP calls
         result2 = service.fetch("delhi")
         assert result2.aqi == 155
-        assert mock_http.get.call_count == 1
+        assert mock_http.get.call_count == 2
 
 
-def test_aqi_service_fallback_to_open_meteo():
-    """AQIService falls back to Open-Meteo when WAQI fails."""
+def test_aqi_service_fallback_to_open_meteo_and_weather_error():
+    """AQIService falls back to Open-Meteo when WAQI fails and handles weather failure."""
     waqi_resp = MagicMock()
     waqi_resp.json.return_value = {"status": "error", "data": "Unknown station"}
 
@@ -57,12 +87,14 @@ def test_aqi_service_fallback_to_open_meteo():
     with patch("app.services.aqi_service.httpx.Client") as mock_http_cls:
         mock_http = MagicMock()
         mock_http.__enter__.return_value = mock_http
-        mock_http.get.side_effect = [waqi_resp, open_meteo_resp]
+        mock_http.get.side_effect = [waqi_resp, open_meteo_resp, RuntimeError("weather down")]
         mock_http_cls.return_value = mock_http
 
         service = AQIService()
-        result = service.fetch("London")
+        result = service.fetch("London", lat=51.5074, lon=-0.1278)
         assert result.city == "London"
         assert result.aqi == 82
         assert result.pollutants["pm25"] == 24.5
         assert result.pollutants["o3"] == 45.0
+        assert result.weather is None
+        assert result.uv is None

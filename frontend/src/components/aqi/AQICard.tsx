@@ -139,14 +139,18 @@ const PollutantRow: React.FC<{
 };
 
 // ── Main AQICard ──────────────────────────────────────────────────────────────
-const AQICard: React.FC = () => {
+interface AQICardProps {
+  cityOverride?: string;
+}
+
+const AQICard: React.FC<AQICardProps> = ({ cityOverride }) => {
   const { data, isLoading, error, loadAQI } = useAQIStore();
   const { profile } = useProfileStore();
 
   useEffect(() => {
-    const city = profile?.city ?? 'Delhi';
+    const city = cityOverride ?? profile?.city ?? 'Delhi';
     loadAQI(city);
-  }, [loadAQI, profile?.city]);
+  }, [loadAQI, cityOverride, profile?.city]);
 
   if (isLoading && !data) {
     return (

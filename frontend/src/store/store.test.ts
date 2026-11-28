@@ -3,6 +3,7 @@ import { useChatStore } from './chatStore';
 import { useAQIStore } from './aqiStore';
 import { useProfileStore } from './profileStore';
 import { useThemeStore } from './themeStore';
+import { useFamilyStore } from './familyStore';
 import * as api from '@/services/api';
 import type { UserProfile } from '@/types';
 
@@ -156,6 +157,29 @@ describe('Zustand Stores', () => {
         useThemeStore.getState().toggleMode();
       });
       expect(useThemeStore.getState().mode).toBe('dark');
+    });
+  });
+
+  describe('useFamilyStore', () => {
+    it('refreshes all members with live AQI and handles errors gracefully', async () => {
+      mockedApi.fetchAQI
+        .mockResolvedValueOnce({
+          city: 'Delhi',
+          aqi: 210,
+          dominantPollutant: 'pm25',
+          timestamp: new Date().toISOString(),
+          pollutants: { pm25: 90 },
+          weather: { temperature: 15, humidity: 70, windSpeed: 5, condition: 'Fog / Haze' },
+          uv: { index: 2.5, maxIndex: 4.0, level: 'Low' },
+        })
+        .mockRejectedValue(new Error('offline'));
+
+      await act(async () => {
+        await useFamilyStore.getState().refreshAllMembers();
+      });
+
+      expect(useFamilyStore.getState().isRefreshing).toBe(false);
+      expect(useFamilyStore.getState().members[0].aqi).toBe(210);
     });
   });
 });

@@ -16,6 +16,19 @@ class AQIForecast(BaseModel):
     aqi: int
 
 
+class WeatherData(BaseModel):
+    temperature: float
+    humidity: int
+    windSpeed: float
+    condition: str
+
+
+class UVData(BaseModel):
+    index: float
+    maxIndex: float
+    level: str
+
+
 class AQIData(BaseModel):
     city: str
     aqi: int
@@ -24,3 +37,6 @@ class AQIData(BaseModel):
     pollutants: Dict[str, float]
     forecast: Optional[List[AQIForecast]] = None
     station: Optional[str] = None
+    coordinates: Optional[Dict[str, float]] = None
+    weather: Optional[WeatherData] = None
+    uv: Optional[UVData] = None

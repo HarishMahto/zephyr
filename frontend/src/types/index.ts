@@ -21,6 +21,19 @@ export interface ChatResponse {
 }
 
 // AQI types
+export interface WeatherData {
+  temperature: number;
+  humidity: number;
+  windSpeed: number;
+  condition: string;
+}
+
+export interface UVData {
+  index: number;
+  maxIndex: number;
+  level: string;
+}
+
 export interface AQIData {
   city: string;
   aqi: number;
@@ -30,6 +43,22 @@ export interface AQIData {
   forecast?: AQIForecast[];
   station?: string;
   coordinates?: { lat: number; lon: number };
+  weather?: WeatherData;
+  uv?: UVData;
+}
+
+export interface FamilyMember {
+  id: string;
+  name: string;
+  relation: string;
+  area: string;
+  city: string;
+  lat: number;
+  lon: number;
+  aqi: number;
+  pm25: number;
+  weather: WeatherData;
+  uv: UVData;
 }
 
 export interface AQIForecast {

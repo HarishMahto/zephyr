@@ -10,6 +10,7 @@ import AboutPage from './AboutPage';
 import { useProfileStore } from '@/store/profileStore';
 import { useAQIStore } from '@/store/aqiStore';
 import { useChatStore } from '@/store/chatStore';
+import { useFamilyStore } from '@/store/familyStore';
 
 jest.mock('react-countup', () => ({
   __esModule: true,
@@ -66,13 +67,33 @@ describe('Pages', () => {
     expect(screen.getByText(/View AQI Dashboard/i)).toBeInTheDocument();
   });
 
-  it('renders DashboardPage onboarding when profile incomplete', () => {
+  it('renders DashboardPage summary view by default and opens member dashboard on click', () => {
     useProfileStore.setState({ profile: null, isComplete: false });
+    useFamilyStore.setState({ selectedMemberId: null });
     wrap(<DashboardPage />);
-    expect(screen.getByText(/Set up/i)).toBeInTheDocument();
+    expect(screen.getByText('Family Summary Dashboard')).toBeInTheDocument();
+    expect(screen.getByText(/India AQI Heatmap/i)).toBeInTheDocument();
+
+    // Click a member card in Summary View to open Member Detail Dashboard
+    const members = useFamilyStore.getState().members;
+    const cardBtn = screen.getAllByLabelText(`Open dashboard for ${members[0].name} in ${members[0].area}`)[0];
+    fireEvent.click(cardBtn);
+    expect(screen.getByText(`${members[0].name}'s Area Dashboard`)).toBeInTheDocument();
+
+    // Go back to Summary View and click a map pin
+    fireEvent.click(screen.getByText('Back to Family Summary'));
+    const mapPin = screen.getAllByLabelText(`Open dashboard for ${members[0].name} in ${members[0].area}, AQI ${members[0].aqi}`)[0];
+    fireEvent.click(mapPin);
+    expect(screen.getByText(`${members[0].name}'s Area Dashboard`)).toBeInTheDocument();
+
+    // Click Edit Profile inside Member Detail View and complete it
+    fireEvent.click(screen.getByText('Edit Profile'));
+    expect(screen.getByText(/Where are you located/i)).toBeInTheDocument();
   });
 
-  it('renders DashboardPage dashboard and switches tabs when profile complete', () => {
+  it('renders Member Detail Dashboard and switches tabs when a member is selected', () => {
+    const members = useFamilyStore.getState().members;
+    useFamilyStore.setState({ selectedMemberId: members[0].id });
     useProfileStore.setState({
       profile: {
         city: 'Delhi',
@@ -88,13 +109,13 @@ describe('Pages', () => {
       isComplete: true,
     });
     wrap(<DashboardPage />);
-    expect(screen.getByText('Air Quality Dashboard')).toBeInTheDocument();
+    expect(screen.getByText(`${members[0].name}'s Area Dashboard`)).toBeInTheDocument();
 
     fireEvent.click(screen.getByText(/Indoor Air Guide/i));
     expect(screen.getByText(/Complete Indoor Air Quality Guide/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('Edit Profile'));
-    expect(screen.getByText(/Where are you located/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Back to Family Summary'));
+    expect(screen.getByText('Family Summary Dashboard')).toBeInTheDocument();
   });
 
   it('renders ChatPage', () => {

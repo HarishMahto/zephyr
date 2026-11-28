@@ -1,47 +1,115 @@
-"""AQI data fetcher — WAQI primary, Open-Meteo fallback."""
+"""AQI, Weather, and UV data fetcher — WAQI primary, Open-Meteo fallback."""
 import httpx
 import time
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Optional, Tuple
 
 from app.config import settings
-from app.schemas.aqi import AQIData
+from app.schemas.aqi import AQIData, WeatherData, UVData
+
+CITY_COORDS: dict[str, Tuple[float, float]] = {
+    "delhi": (28.6139, 77.2090),
+    "mumbai": (19.0760, 72.8777),
+    "bengaluru": (12.9716, 77.5946),
+    "bangalore": (12.9716, 77.5946),
+    "kolkata": (22.5726, 88.3639),
+    "chennai": (13.0827, 80.2707),
+    "hyderabad": (17.3850, 78.4867),
+    "pune": (18.5204, 73.8567),
+    "jaipur": (26.9124, 75.7873),
+    "lucknow": (26.8467, 80.9462),
+    "ahmedabad": (23.0225, 72.5714),
+    "beijing": (39.9042, 116.4074),
+    "shanghai": (31.2304, 121.4737),
+    "london": (51.5074, -0.1278),
+    "new york": (40.7128, -74.0060),
+    "paris": (48.8566, 2.3522),
+}
+
+
+def _uv_level(uv_index: float) -> str:
+    if uv_index < 3:
+        return "Low"
+    if uv_index < 6:
+        return "Moderate"
+    if uv_index < 8:
+        return "High"
+    if uv_index < 11:
+        return "Very High"
+    return "Extreme"
+
+
+def _weather_condition(code: int) -> str:
+    if code == 0:
+        return "Clear Sky"
+    if code in (1, 2, 3):
+        return "Partly Cloudy"
+    if code in (45, 48):
+        return "Fog / Haze"
+    if code in (51, 53, 55, 61, 63, 65, 80, 81, 82):
+        return "Rain"
+    if code in (95, 96, 99):
+        return "Thunderstorm"
+    return "Cloudy"
 
 
 class AQIService:
     WAQI_BASE = "https://api.waqi.info"
-    OPEN_METEO_BASE = "https://air-quality-api.open-meteo.com/v1"
+    OPEN_METEO_AQ_BASE = "https://air-quality-api.open-meteo.com/v1"
+    OPEN_METEO_WEATHER_BASE = "https://api.open-meteo.com/v1"
     CACHE_TTL = 600  # 10 minutes
 
     def __init__(self) -> None:
         self._cache: dict[str, tuple[AQIData, float]] = {}
 
-    def _cached(self, city: str) -> Optional[AQIData]:
-        entry = self._cache.get(city.lower())
+    def _cached(self, key: str) -> Optional[AQIData]:
+        entry = self._cache.get(key.lower())
         if entry and (time.time() - entry[1]) < self.CACHE_TTL:
             return entry[0]
         return None
 
-    def _store(self, city: str, data: AQIData) -> None:
-        self._cache[city.lower()] = (data, time.time())
+    def _store(self, key: str, data: AQIData) -> None:
+        self._cache[key.lower()] = (data, time.time())
 
-    def fetch(self, city: str) -> AQIData:
-        """Fetch AQI for a city — cached, WAQI first, Open-Meteo fallback."""
-        cached = self._cached(city)
+    def fetch(
+        self,
+        city: str,
+        lat: Optional[float] = None,
+        lon: Optional[float] = None,
+    ) -> AQIData:
+        """Fetch AQI, weather, and UV data for a city or coordinates."""
+        cache_key = f"{city.lower()}_{lat}_{lon}"
+        cached = self._cached(cache_key)
         if cached:
             return cached
 
-        try:
-            data = self._fetch_waqi(city)
-        except Exception:
-            data = self._fetch_open_meteo(city)
+        coords = (
+            (lat, lon)
+            if lat is not None and lon is not None
+            else CITY_COORDS.get(city.lower(), (28.6139, 77.2090))
+        )
 
-        self._store(city, data)
+        try:
+            data = self._fetch_waqi(city, coords)
+        except Exception:
+            data = self._fetch_open_meteo(city, coords)
+
+        weather, uv = self._fetch_weather_uv(coords)
+        data.weather = weather
+        data.uv = uv
+        if not data.coordinates:
+            data.coordinates = {"lat": coords[0], "lon": coords[1]}
+
+        self._store(cache_key, data)
         return data
 
-    def _fetch_waqi(self, city: str) -> AQIData:
+    def _fetch_waqi(self, city: str, coords: Tuple[float, float]) -> AQIData:
         token = settings.WAQI_API_TOKEN
-        url = f"{self.WAQI_BASE}/feed/{city}/?token={token}"
+        url = (
+            f"{self.WAQI_BASE}/feed/geo:{coords[0]};{coords[1]}/?token={token}"
+            if city.lower() not in CITY_COORDS
+            else f"{self.WAQI_BASE}/feed/{city}/?token={token}"
+        )
         with httpx.Client(timeout=10) as client:
             resp = client.get(url)
             resp.raise_for_status()
@@ -63,7 +131,9 @@ class AQIService:
             if v is not None:
                 pollutants[k] = v
 
-        dominant = d.get("dominentpol", list(pollutants.keys())[0] if pollutants else "pm25")
+        dominant = d.get(
+            "dominentpol", list(pollutants.keys())[0] if pollutants else "pm25"
+        )
 
         return AQIData(
             city=d.get("city", {}).get("name", city),
@@ -72,24 +142,14 @@ class AQIService:
             timestamp=datetime.now(timezone.utc).isoformat(),
             pollutants=pollutants,
             station=d.get("city", {}).get("name"),
+            coordinates={"lat": coords[0], "lon": coords[1]},
         )
 
-    def _fetch_open_meteo(self, city: str) -> AQIData:
-        """Fallback: geocode city then hit Open-Meteo air quality API."""
-        # Geocode via Open-Meteo geocoding
-        CITY_COORDS: dict[str, tuple[float, float]] = {
-            "delhi": (28.6139, 77.2090),
-            "mumbai": (19.0760, 72.8777),
-            "beijing": (39.9042, 116.4074),
-            "shanghai": (31.2304, 121.4737),
-            "london": (51.5074, -0.1278),
-            "new york": (40.7128, -74.0060),
-            "paris": (48.8566, 2.3522),
-        }
-        lat, lon = CITY_COORDS.get(city.lower(), (28.6139, 77.2090))
-
+    def _fetch_open_meteo(self, city: str, coords: Tuple[float, float]) -> AQIData:
+        """Fallback: hit Open-Meteo air quality API."""
+        lat, lon = coords
         url = (
-            f"{self.OPEN_METEO_BASE}/air-quality"
+            f"{self.OPEN_METEO_AQ_BASE}/air-quality"
             f"?latitude={lat}&longitude={lon}"
             "&current=pm10,pm2_5,carbon_monoxide,"
             "nitrogen_dioxide,sulphur_dioxide,ozone,european_aqi"
@@ -104,8 +164,12 @@ class AQIService:
 
         pollutants: dict[str, float] = {}
         field_map = {
-            "pm2_5": "pm25", "pm10": "pm10", "nitrogen_dioxide": "no2",
-            "ozone": "o3", "carbon_monoxide": "co", "sulphur_dioxide": "so2",
+            "pm2_5": "pm25",
+            "pm10": "pm10",
+            "nitrogen_dioxide": "no2",
+            "ozone": "o3",
+            "carbon_monoxide": "co",
+            "sulphur_dioxide": "so2",
         }
         for api_key, schema_key in field_map.items():
             val = current.get(api_key)
@@ -118,4 +182,43 @@ class AQIService:
             dominantPollutant="pm25",
             timestamp=datetime.now(timezone.utc).isoformat(),
             pollutants=pollutants,
+            coordinates={"lat": lat, "lon": lon},
         )
+
+    def _fetch_weather_uv(
+        self, coords: Tuple[float, float]
+    ) -> Tuple[Optional[WeatherData], Optional[UVData]]:
+        """Fetch current weather & UV index from Open-Meteo (free, no key)."""
+        lat, lon = coords
+        url = (
+            f"{self.OPEN_METEO_WEATHER_BASE}/forecast"
+            f"?latitude={lat}&longitude={lon}"
+            "&current=temperature_2m,relative_humidity_2m,"
+            "wind_speed_10m,weather_code,uv_index"
+            "&daily=uv_index_max&timezone=auto"
+        )
+        try:
+            with httpx.Client(timeout=8) as client:
+                resp = client.get(url)
+                resp.raise_for_status()
+                body = resp.json()
+            curr = body.get("current", {})
+            daily = body.get("daily", {})
+            uv_idx = float(curr.get("uv_index", 0.0))
+            uv_max_list = daily.get("uv_index_max", [uv_idx])
+            uv_max = float(uv_max_list[0]) if uv_max_list else uv_idx
+
+            weather = WeatherData(
+                temperature=float(curr.get("temperature_2m", 24.0)),
+                humidity=int(curr.get("relative_humidity_2m", 55)),
+                windSpeed=float(curr.get("wind_speed_10m", 8.0)),
+                condition=_weather_condition(int(curr.get("weather_code", 0))),
+            )
+            uv = UVData(
+                index=uv_idx,
+                maxIndex=uv_max,
+                level=_uv_level(uv_idx),
+            )
+            return weather, uv
+        except Exception:
+            return None, None

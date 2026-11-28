@@ -15,13 +15,20 @@ describe('API Service', () => {
     expect(res.reply).toBe('Hello!');
   });
 
-  it('fetchAQI gets /aqi with city param', async () => {
+  it('fetchAQI gets /aqi with city param and optional coordinates', async () => {
     const getSpy = jest.spyOn(api, 'get').mockResolvedValueOnce({
       data: { city: 'Delhi', aqi: 180, dominantPollutant: 'pm25', timestamp: '', pollutants: {} },
     });
     const res = await fetchAQI('Delhi');
     expect(getSpy).toHaveBeenCalledWith('/aqi', { params: { city: 'Delhi' } });
     expect(res.aqi).toBe(180);
+
+    getSpy.mockResolvedValueOnce({
+      data: { city: 'Jaipur', aqi: 140, dominantPollutant: 'pm25', timestamp: '', pollutants: {} },
+    });
+    const res2 = await fetchAQI('Jaipur', 26.91, 75.78);
+    expect(getSpy).toHaveBeenCalledWith('/aqi', { params: { city: 'Jaipur', lat: 26.91, lon: 75.78 } });
+    expect(res2.aqi).toBe(140);
   });
 
   it('fetchTips posts profile to /tips', async () => {

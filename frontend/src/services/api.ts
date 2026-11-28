@@ -24,8 +24,17 @@ export const sendChatMessage = async (payload: ChatRequest): Promise<ChatRespons
 };
 
 // ── AQI API ───────────────────────────────────────────────────────────────────
-export const fetchAQI = async (city: string): Promise<AQIData> => {
-  const { data } = await api.get<AQIData>('/aqi', { params: { city } });
+export const fetchAQI = async (
+  city: string,
+  lat?: number,
+  lon?: number,
+): Promise<AQIData> => {
+  const params: Record<string, string | number> = { city };
+  if (lat !== undefined && lon !== undefined) {
+    params.lat = lat;
+    params.lon = lon;
+  }
+  const { data } = await api.get<AQIData>('/aqi', { params });
   return data;
 };
 
