@@ -1,4 +1,5 @@
 """Tests for tips router."""
+
 import json
 
 

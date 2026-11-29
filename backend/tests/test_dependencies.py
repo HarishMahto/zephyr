@@ -1,4 +1,5 @@
 """Tests for config and dependencies."""
+
 from unittest.mock import patch
 from app.config import Settings
 from app.dependencies import get_gemini_service, get_aqi_service

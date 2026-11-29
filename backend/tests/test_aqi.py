@@ -47,7 +47,9 @@ def test_india_heatmap_endpoint(client, mock_aqi_service):
         timestamp="2026-01-01T00:00:00Z",
         source="open-meteo-live",
         points=[
-            HeatmapPoint(city="Delhi", lat=28.61, lon=77.21, aqi=186, pm25=72.0, pm10=140.0)
+            HeatmapPoint(
+                city="Delhi", lat=28.61, lon=77.21, aqi=186, pm25=72.0, pm10=140.0
+            )
         ],
     )
     response = client.get("/api/aqi/india-heatmap")

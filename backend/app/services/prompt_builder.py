@@ -1,4 +1,5 @@
 """Dynamic system prompt builder for Zephyr."""
+
 from typing import Optional
 
 
@@ -64,8 +65,12 @@ always recommend consulting a healthcare professional."""
 def _aqi_label(aqi: int) -> str:
     """Return human-readable AQI level."""
     thresholds = [
-        (50, "Good"), (100, "Moderate"), (150, "Unhealthy for Sensitive Groups"),
-        (200, "Unhealthy"), (300, "Very Unhealthy"), (500, "Hazardous"),
+        (50, "Good"),
+        (100, "Moderate"),
+        (150, "Unhealthy for Sensitive Groups"),
+        (200, "Unhealthy"),
+        (300, "Very Unhealthy"),
+        (500, "Hazardous"),
     ]
     for threshold, label in thresholds:
         if aqi <= threshold:

@@ -1,4 +1,5 @@
 """Shared FastAPI dependency providers."""
+
 from functools import lru_cache
 from app.services.gemini_service import GeminiService
 from app.services.aqi_service import AQIService

@@ -1,4 +1,5 @@
 """Gemini multi-turn chat service with Google Search Grounding."""
+
 import os
 from typing import Any, Dict, List, Tuple
 from google import genai
@@ -26,7 +27,8 @@ class GeminiService:
     def _save_history(
         self, session_id: str, history: List[genai_types.Content]
     ) -> None:
-        self._sessions[session_id] = history[-self.MAX_HISTORY:]
+        start = -self.MAX_HISTORY
+        self._sessions[session_id] = history[start:]
 
     @staticmethod
     def _extract_sources(response: object) -> List[Dict[str, str]]:
@@ -43,10 +45,12 @@ class GeminiService:
                 web = getattr(chunk, "web", None)
                 if web and getattr(web, "uri", None) and web.uri not in seen:
                     seen.add(web.uri)
-                    sources.append({
-                        "title": getattr(web, "title", None) or web.uri,
-                        "url": web.uri,
-                    })
+                    sources.append(
+                        {
+                            "title": getattr(web, "title", None) or web.uri,
+                            "url": web.uri,
+                        }
+                    )
         except Exception:
             return []
         return sources[:4]
@@ -61,7 +65,9 @@ class GeminiService:
         use_search: bool = True,
     ) -> Tuple[str, List[Dict[str, str]]]:
         """Send a message with optional Google Search grounding and return reply + sources."""
-        system_prompt = build_system_prompt(city=city, aqi=aqi, user_profile=user_profile)
+        system_prompt = build_system_prompt(
+            city=city, aqi=aqi, user_profile=user_profile
+        )
         history = self._get_history(session_id)
 
         tools: List[Any] | None = (

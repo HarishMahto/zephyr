@@ -1,11 +1,18 @@
 """AQI, Weather, and UV data fetcher — WAQI primary, Open-Meteo fallback."""
+
 import httpx
 import time
 from datetime import datetime, timezone
 from typing import Optional, Tuple
 
 from app.config import settings
-from app.schemas.aqi import AQIData, WeatherData, UVData, HeatmapPoint, IndiaHeatmapResponse
+from app.schemas.aqi import (
+    AQIData,
+    WeatherData,
+    UVData,
+    HeatmapPoint,
+    IndiaHeatmapResponse,
+)
 
 INDIA_HEATMAP_STATIONS: list[tuple[str, float, float, int]] = [
     ("Delhi", 28.6139, 77.2090, 186),
@@ -115,7 +122,9 @@ class AQIService:
                 body = resp.json()
 
             items = body if isinstance(body, list) else [body]
-            for idx, (city_name, lat, lon, fallback_aqi) in enumerate(INDIA_HEATMAP_STATIONS):
+            for idx, (city_name, lat, lon, fallback_aqi) in enumerate(
+                INDIA_HEATMAP_STATIONS
+            ):
                 curr = items[idx].get("current", {}) if idx < len(items) else {}
                 aqi_val = int(curr.get("us_aqi") or fallback_aqi)
                 pm25_val = float(curr.get("pm2_5") or round(aqi_val * 0.42, 1))

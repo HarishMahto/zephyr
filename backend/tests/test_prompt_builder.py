@@ -1,4 +1,5 @@
 """Tests for the prompt builder service."""
+
 from app.services.prompt_builder import build_system_prompt, _aqi_label
 
 

@@ -1,4 +1,5 @@
 """Tests for GeminiService."""
+
 from unittest.mock import MagicMock, patch
 from app.services.gemini_service import GeminiService
 
