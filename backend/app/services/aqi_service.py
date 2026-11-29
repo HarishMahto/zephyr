@@ -1,67 +1,24 @@
 """AQI, Weather, and UV data fetcher — WAQI primary, Open-Meteo fallback."""
 
-import httpx
 import time
 from datetime import datetime, timezone
-from typing import Optional, Tuple
+from typing import Any, Optional, Tuple
+
+import httpx
 
 from app.config import settings
 from app.schemas.aqi import (
     AQIData,
-    WeatherData,
-    UVData,
     HeatmapPoint,
     IndiaHeatmapResponse,
+    UVData,
+    WeatherData,
 )
-
-INDIA_HEATMAP_STATIONS: list[tuple[str, float, float, int]] = [
-    ("Delhi", 28.6139, 77.2090, 186),
-    ("Gurugram", 28.4595, 77.0266, 178),
-    ("Noida", 28.5355, 77.3910, 182),
-    ("Chandigarh", 30.7333, 76.7794, 124),
-    ("Amritsar", 31.6340, 74.8723, 148),
-    ("Jaipur", 26.9124, 75.7873, 142),
-    ("Lucknow", 26.8467, 80.9462, 198),
-    ("Kanpur", 26.4499, 80.3319, 194),
-    ("Varanasi", 25.3176, 82.9739, 176),
-    ("Patna", 25.5941, 85.1376, 192),
-    ("Kolkata", 22.5726, 88.3639, 164),
-    ("Guwahati", 26.1445, 91.7362, 118),
-    ("Bhubaneswar", 20.2961, 85.8245, 96),
-    ("Ahmedabad", 23.0225, 72.5714, 128),
-    ("Surat", 21.1702, 72.8311, 108),
-    ("Bhopal", 23.2599, 77.4126, 115),
-    ("Nagpur", 21.1458, 79.0882, 102),
-    ("Mumbai", 19.0760, 72.8777, 112),
-    ("Pune", 18.5204, 73.8567, 92),
-    ("Hyderabad", 17.3850, 78.4867, 84),
-    ("Visakhapatnam", 17.6868, 83.2185, 78),
-    ("Bengaluru", 12.9716, 77.5946, 58),
-    ("Chennai", 13.0827, 80.2707, 64),
-    ("Kochi", 9.9312, 76.2673, 48),
-]
-
-CITY_COORDS: dict[str, Tuple[float, float]] = {
-    "delhi": (28.6139, 77.2090),
-    "mumbai": (19.0760, 72.8777),
-    "bengaluru": (12.9716, 77.5946),
-    "bangalore": (12.9716, 77.5946),
-    "kolkata": (22.5726, 88.3639),
-    "chennai": (13.0827, 80.2707),
-    "hyderabad": (17.3850, 78.4867),
-    "pune": (18.5204, 73.8567),
-    "jaipur": (26.9124, 75.7873),
-    "lucknow": (26.8467, 80.9462),
-    "ahmedabad": (23.0225, 72.5714),
-    "beijing": (39.9042, 116.4074),
-    "shanghai": (31.2304, 121.4737),
-    "london": (51.5074, -0.1278),
-    "new york": (40.7128, -74.0060),
-    "paris": (48.8566, 2.3522),
-}
+from app.services.aqi_constants import CITY_COORDS, INDIA_HEATMAP_STATIONS
 
 
 def _uv_level(uv_index: float) -> str:
+    """Map numeric UV index to WHO risk level label."""
     if uv_index < 3:
         return "Low"
     if uv_index < 6:
@@ -74,6 +31,7 @@ def _uv_level(uv_index: float) -> str:
 
 
 def _weather_condition(code: int) -> str:
+    """Map WMO weather code to a human-readable condition string."""
     if code == 0:
         return "Clear Sky"
     if code in (1, 2, 3):
@@ -88,6 +46,8 @@ def _weather_condition(code: int) -> str:
 
 
 class AQIService:
+    """Fetches and caches air quality, weather, UV, and India heatmap data."""
+
     WAQI_BASE = "https://api.waqi.info"
     OPEN_METEO_AQ_BASE = "https://air-quality-api.open-meteo.com/v1"
     OPEN_METEO_WEATHER_BASE = "https://api.open-meteo.com/v1"
@@ -96,6 +56,14 @@ class AQIService:
     def __init__(self) -> None:
         self._cache: dict[str, tuple[AQIData, float]] = {}
         self._heatmap_cache: Optional[tuple[IndiaHeatmapResponse, float]] = None
+
+    @staticmethod
+    def _http_get_json(url: str, timeout: int = 10) -> Any:
+        """Perform an HTTP GET request and return parsed JSON."""
+        with httpx.Client(timeout=timeout) as client:
+            resp = client.get(url)
+            resp.raise_for_status()
+            return resp.json()
 
     def fetch_india_heatmap(self) -> IndiaHeatmapResponse:
         """Fetch live AQI across 24 Indian cities via Open-Meteo batch API."""
@@ -116,11 +84,7 @@ class AQIService:
         source = "open-meteo-live"
 
         try:
-            with httpx.Client(timeout=10) as client:
-                resp = client.get(url)
-                resp.raise_for_status()
-                body = resp.json()
-
+            body = self._http_get_json(url, timeout=10)
             items = body if isinstance(body, list) else [body]
             for idx, (city_name, lat, lon, fallback_aqi) in enumerate(
                 INDIA_HEATMAP_STATIONS
@@ -243,16 +207,14 @@ class AQIService:
         )
 
     def _fetch_waqi(self, city: str, coords: Tuple[float, float]) -> AQIData:
+        """Fetch real-time AQI from the WAQI API."""
         token = settings.WAQI_API_TOKEN
         url = (
             f"{self.WAQI_BASE}/feed/geo:{coords[0]};{coords[1]}/?token={token}"
             if city.lower() not in CITY_COORDS
             else f"{self.WAQI_BASE}/feed/{city}/?token={token}"
         )
-        with httpx.Client(timeout=10) as client:
-            resp = client.get(url)
-            resp.raise_for_status()
-            body = resp.json()
+        body = self._http_get_json(url, timeout=10)
 
         if body.get("status") != "ok":
             raise ValueError(f"WAQI error: {body.get('data', 'unknown')}")
@@ -260,15 +222,11 @@ class AQIService:
         d = body["data"]
         iaqi = d.get("iaqi", {})
 
-        def _val(key: str) -> Optional[float]:
-            entry = iaqi.get(key)
-            return float(entry["v"]) if entry else None
-
         pollutants: dict[str, float] = {}
         for k in ("pm25", "pm10", "no2", "o3", "co", "so2"):
-            v = _val(k)
-            if v is not None:
-                pollutants[k] = v
+            entry = iaqi.get(k)
+            if entry:
+                pollutants[k] = float(entry["v"])
 
         dominant = d.get(
             "dominentpol", list(pollutants.keys())[0] if pollutants else "pm25"
@@ -293,10 +251,7 @@ class AQIService:
             "&current=pm10,pm2_5,carbon_monoxide,"
             "nitrogen_dioxide,sulphur_dioxide,ozone,european_aqi"
         )
-        with httpx.Client(timeout=10) as client:
-            resp = client.get(url)
-            resp.raise_for_status()
-            body = resp.json()
+        body = self._http_get_json(url, timeout=10)
 
         current = body.get("current", {})
         aqi = current.get("european_aqi", 100)
@@ -337,10 +292,7 @@ class AQIService:
             "&daily=uv_index_max&timezone=auto"
         )
         try:
-            with httpx.Client(timeout=8) as client:
-                resp = client.get(url)
-                resp.raise_for_status()
-                body = resp.json()
+            body = self._http_get_json(url, timeout=8)
             curr = body.get("current", {})
             daily = body.get("daily", {})
             uv_idx = float(curr.get("uv_index", 0.0))
