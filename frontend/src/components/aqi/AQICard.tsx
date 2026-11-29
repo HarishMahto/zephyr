@@ -113,8 +113,9 @@ const PollutantRow: React.FC<{
                 color: 'text.secondary', fontWeight: 600,
                 fontSize: '0.78rem', cursor: 'default',
               }}
-              dangerouslySetInnerHTML={{ __html: label }}
-            />
+            >
+              {label}
+            </Typography>
           </Tooltip>
           <Typography
             variant="caption"
