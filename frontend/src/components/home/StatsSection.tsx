@@ -1,3 +1,11 @@
+/**
+ * StatsSection — Animated platform-statistics band on the Home page.
+ *
+ * Four counters (AQI stations, people affected, accuracy, cities) animate
+ * into view when the section enters the viewport, using react-countup with
+ * scroll-spy.  The band sits between the Hero and Features sections as a
+ * social-proof element.
+ */
 import React from 'react';
 import { Box, Container, Grid, Typography, useTheme } from '@mui/material';
 import { alpha } from '@mui/material/styles';
@@ -19,6 +27,10 @@ const STATS: StatItem[] = [
   { value: 200, suffix: '+', label: 'Cities supported globally', color: BRAND.amber },
 ];
 
+/**
+ * Individual animated counter card used inside {@link StatsSection}.
+ * Triggers the counter animation once when it scrolls into view.
+ */
 const StatCard: React.FC<StatItem> = ({ value, suffix, label, color }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
@@ -43,8 +55,11 @@ const StatCard: React.FC<StatItem> = ({ value, suffix, label, color }) => (
   </motion.div>
 );
 
-/** Animated platform statistics band displayed below the hero section. */
-export const StatsSection: React.FC = () => {
+/**
+ * Animated platform statistics band with scroll-triggered CountUp counters.
+ * Rendered between the Hero and Features sections on the Home page.
+ */
+const StatsSection: React.FC = () => {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -69,3 +84,5 @@ export const StatsSection: React.FC = () => {
     </Box>
   );
 };
+
+export default StatsSection;

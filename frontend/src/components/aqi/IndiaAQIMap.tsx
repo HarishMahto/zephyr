@@ -1,18 +1,33 @@
+/**
+ * IndiaAQIMap — Interactive Leaflet map showing India-wide AQI heatmap and
+ * family member location pins.
+ *
+ * Data is fetched live from the Open-Meteo air-quality API via
+ * {@link fetchIndiaHeatmap}. While data loads, hardcoded baseline city
+ * readings keep the map immediately interactive.
+ *
+ * Sub-components:
+ *  - {@link HeatmapOverlay} — native Leaflet Canvas radial-gradient overlay
+ *  - {@link MapLegend}      — AQI colour-scale legend + station count footer
+ */
 import React, { useEffect, useState } from 'react';
 import {
   Box, Card, CardContent, Typography, Switch, FormControlLabel,
   Chip, useTheme,
 } from '@mui/material';
-import { Map as MapIcon, Layers, LocationOn, WifiTethering } from '@mui/icons-material';
-import { MapContainer, TileLayer, CircleMarker, Tooltip as LeafletTooltip, useMap } from 'react-leaflet';
-import L from 'leaflet';
-import { alpha } from '@mui/material/styles';
+import { Map as MapIcon, Layers, WifiTethering } from '@mui/icons-material';
+import {
+  MapContainer, TileLayer, CircleMarker, Tooltip as LeafletTooltip,
+} from 'react-leaflet';
 import { BRAND } from '@/theme/zephyrTheme';
 import { getAQILevel } from '@/constants/aqi';
 import { fetchIndiaHeatmap } from '@/services/api';
 import { GOOGLE_MAPS_API_KEY } from '@/config/env';
 import type { FamilyMember, HeatmapPoint } from '@/types';
+import HeatmapOverlay from './HeatmapOverlay';
+import MapLegend from './MapLegend';
 
+/** Default baseline readings shown while live data loads. */
 const DEFAULT_INDIA_POINTS: HeatmapPoint[] = [
   { city: 'Delhi', lat: 28.6139, lon: 77.209, aqi: 186, pm25: 72, pm10: 140 },
   { city: 'Lucknow', lat: 26.8467, lon: 80.9462, aqi: 198, pm25: 79, pm10: 152 },
@@ -24,78 +39,18 @@ const DEFAULT_INDIA_POINTS: HeatmapPoint[] = [
   { city: 'Chennai', lat: 13.0827, lon: 80.2707, aqi: 64, pm25: 21, pm10: 46 },
 ];
 
-// ── Native Leaflet Canvas AQI Heatmap Overlay ─────────────────────────────────
-const HeatmapOverlay: React.FC<{ points: HeatmapPoint[]; visible: boolean }> = ({
-  points,
-  visible,
-}) => {
-  const map = useMap();
-
-  useEffect(() => {
-    if (!visible || points.length === 0) return;
-
-    const pane = map.getPanes?.().overlayPane;
-    if (!pane) return;
-
-    const canvas = L.DomUtil.create('canvas', 'leaflet-zoom-animated') as HTMLCanvasElement;
-    canvas.style.pointerEvents = 'none';
-    pane.appendChild(canvas);
-
-    const draw = () => {
-      const size = map.getSize();
-      canvas.width = size.x;
-      canvas.height = size.y;
-      const topLeft = map.containerPointToLayerPoint([0, 0]);
-      L.DomUtil.setPosition(canvas, topLeft);
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      ctx.clearRect(0, 0, size.x, size.y);
-
-      const zoom = map.getZoom();
-      const radius = Math.max(32, Math.min(90, zoom * 10));
-
-      points.forEach((p) => {
-        const pt = map.latLngToContainerPoint([p.lat, p.lon]);
-        const lvl = getAQILevel(p.aqi);
-        const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, radius);
-        grad.addColorStop(0, alpha(lvl.color, 0.58));
-        grad.addColorStop(0.5, alpha(lvl.color, 0.25));
-        grad.addColorStop(1, alpha(lvl.color, 0));
-
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    };
-
-    draw();
-    map.invalidateSize?.();
-    const timer = setTimeout(() => {
-      map.invalidateSize?.();
-      draw();
-    }, 300);
-    map.on('moveend zoomend resize', draw);
-
-    return () => {
-      clearTimeout(timer);
-      map.off('moveend zoomend resize', draw);
-      if (canvas.parentNode === pane) {
-        pane.removeChild(canvas);
-      }
-    };
-  }, [map, points, visible]);
-
-  return null;
-};
-
 interface IndiaAQIMapProps {
+  /** Family members to place as clickable pins on the map. */
   members: FamilyMember[];
+  /** ID of the currently selected family member (highlighted pin). */
   selectedMemberId: string | null;
+  /** Callback fired when the user clicks a family-member pin. */
   onSelectMember: (id: string) => void;
 }
 
+/**
+ * Full interactive India AQI map card with live data, family pins, and legend.
+ */
 const IndiaAQIMap: React.FC<IndiaAQIMapProps> = ({
   members,
   selectedMemberId,
@@ -131,7 +86,16 @@ const IndiaAQIMap: React.FC<IndiaAQIMapProps> = ({
     <Card sx={{ height: '100%' }}>
       <CardContent sx={{ p: 3, display: 'flex', flexDirection: 'column', height: '100%' }}>
         {/* Header */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            mb: 2,
+            flexWrap: 'wrap',
+            gap: 1,
+          }}
+        >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <MapIcon sx={{ color: BRAND.cyan, fontSize: 22 }} />
             <Box>
@@ -175,7 +139,7 @@ const IndiaAQIMap: React.FC<IndiaAQIMapProps> = ({
           />
         </Box>
 
-        {/* Real Interactive Leaflet Map */}
+        {/* Leaflet map */}
         <Box
           sx={{
             borderRadius: '16px',
@@ -216,7 +180,7 @@ const IndiaAQIMap: React.FC<IndiaAQIMapProps> = ({
               />
             )}
 
-            {/* Live Open-Meteo Station Dots */}
+            {/* Live station dots */}
             {heatPoints.map((pt) => {
               const lvl = getAQILevel(pt.aqi);
               return (
@@ -240,7 +204,7 @@ const IndiaAQIMap: React.FC<IndiaAQIMapProps> = ({
               );
             })}
 
-            {/* Highlighted Clickable Family Member Pins */}
+            {/* Family member pins */}
             {members.map((member) => {
               const lvl = getAQILevel(member.aqi);
               const isSelected = selectedMemberId === member.id;
@@ -270,48 +234,7 @@ const IndiaAQIMap: React.FC<IndiaAQIMapProps> = ({
           </MapContainer>
         </Box>
 
-        {/* Legend */}
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 2, alignItems: 'center', justifyContent: 'space-between' }}>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
-            {[
-              { label: 'Good (0-50)', color: '#22C55E' },
-              { label: 'Moderate (51-100)', color: '#EAB308' },
-              { label: 'Sensitive (101-150)', color: '#F97316' },
-              { label: 'Unhealthy (151-200)', color: '#EF4444' },
-              { label: 'Severe (201+)', color: '#A855F7' },
-            ].map((item) => (
-              <Chip
-                key={item.label}
-                size="small"
-                icon={
-                  <Box
-                    sx={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: '50%',
-                      background: item.color,
-                      ml: '6px !important',
-                    }}
-                  />
-                }
-                label={item.label}
-                sx={{
-                  height: 22,
-                  fontSize: '0.68rem',
-                  background: alpha(item.color, 0.1),
-                  color: 'text.secondary',
-                  border: `1px solid ${alpha(item.color, 0.25)}`,
-                }}
-              />
-            ))}
-          </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'text.secondary' }}>
-            <LocationOn sx={{ fontSize: 14, color: BRAND.cyan }} />
-            <Typography variant="caption" sx={{ fontSize: '0.7rem' }}>
-              {heatPoints.length} live stations · {members.length} family pins
-            </Typography>
-          </Box>
-        </Box>
+        <MapLegend stationCount={heatPoints.length} memberCount={members.length} />
       </CardContent>
     </Card>
   );

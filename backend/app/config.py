@@ -1,8 +1,12 @@
-from pydantic_settings import BaseSettings
+"""Environment-driven application configuration settings."""
+
 from typing import List
+from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
+    """Pydantic settings loaded from environment variables or .env."""
+
     GEMINI_API_KEY: str = ""
     WAQI_API_TOKEN: str = ""
     GOOGLE_MAPS_API_KEY: str = ""
@@ -12,6 +16,7 @@ class Settings(BaseSettings):
 
     @property
     def ALLOWED_ORIGINS(self) -> List[str]:
+        """Return CORS allowed origins for current runtime environment."""
         origins = [self.FRONTEND_URL]
         if self.ENVIRONMENT == "development":
             origins += ["http://localhost:5173", "http://localhost:3000"]

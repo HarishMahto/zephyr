@@ -73,9 +73,12 @@ def test_aqi_service_waqi_success_and_cache():
 
 
 def test_aqi_service_fallback_to_open_meteo_and_weather_error():
-    """AQIService falls back to Open-Meteo when WAQI fails and handles weather failure."""
+    """AQIService falls back to Open-Meteo when WAQI fails."""
     waqi_resp = MagicMock()
-    waqi_resp.json.return_value = {"status": "error", "data": "Unknown station"}
+    waqi_resp.json.return_value = {
+        "status": "error",
+        "data": "Unknown station",
+    }
 
     open_meteo_resp = MagicMock()
     open_meteo_resp.json.return_value = {
@@ -112,9 +115,10 @@ def test_aqi_service_fallback_to_open_meteo_and_weather_error():
 
 
 def test_fetch_india_heatmap_live_cache_and_fallback():
-    """AQIService fetches 24-city Open-Meteo batch heatmap, caches it, and falls back on error."""
+    """AQIService fetches 24-city heatmap, caches it, falls back on error."""
     batch_items = [
-        {"current": {"us_aqi": 150, "pm2_5": 60.0, "pm10": 110.0}} for _ in range(24)
+        {"current": {"us_aqi": 150, "pm2_5": 60.0, "pm10": 110.0}}
+        for _ in range(24)
     ]
     live_resp = MagicMock()
     live_resp.json.return_value = batch_items
@@ -156,7 +160,7 @@ def test_fetch_india_heatmap_live_cache_and_fallback():
 
 
 def test_fetch_google_aqi_when_key_set():
-    """AQIService uses Google Air Quality API when GOOGLE_MAPS_API_KEY is configured."""
+    """AQIService uses Google Air Quality API when key is configured."""
     google_resp = MagicMock()
     google_resp.json.return_value = {
         "indexes": [{"aqi": 145, "dominantPollutant": "pm25"}],
@@ -176,7 +180,8 @@ def test_fetch_google_aqi_when_key_set():
 
     with (
         patch(
-            "app.services.aqi_service.settings.GOOGLE_MAPS_API_KEY", "test-gmaps-key"
+            "app.services.aqi_service.settings.GOOGLE_MAPS_API_KEY",
+            "test-gmaps-key",
         ),
         patch("app.services.aqi_service.httpx.Client") as mock_http_cls,
     ):
@@ -191,3 +196,24 @@ def test_fetch_google_aqi_when_key_set():
         assert result.aqi == 145
         assert result.station == "Google Air Quality API"
         assert result.pollutants["pm25"] == 54.2
+
+
+def test_fetch_sets_coordinates_when_provider_omits_them():
+    """fetch populates coordinates if the underlying provider returns None."""
+    from app.schemas.aqi import AQIData
+
+    service = AQIService()
+    bare_aqi = AQIData(
+        city="Pune",
+        aqi=88,
+        dominantPollutant="pm25",
+        timestamp="2026-01-01T00:00:00Z",
+        pollutants={"pm25": 30.0},
+        coordinates=None,
+    )
+    with (
+        patch.object(service, "_fetch_waqi", return_value=bare_aqi),
+        patch.object(service, "_fetch_weather_uv", return_value=(None, None)),
+    ):
+        result = service.fetch("Pune")
+        assert result.coordinates == {"lat": 18.5204, "lon": 73.8567}

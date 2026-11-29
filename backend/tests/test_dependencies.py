@@ -4,16 +4,18 @@ from unittest.mock import patch
 from app.config import Settings
 from app.dependencies import get_gemini_service, get_aqi_service
 
+FRONTEND_URL = "https://zephyr.vercel.app"
+
 
 def test_settings_allowed_origins_dev():
-    s = Settings(ENVIRONMENT="development", FRONTEND_URL="https://zephyr.vercel.app")
-    assert "https://zephyr.vercel.app" in s.ALLOWED_ORIGINS
+    s = Settings(ENVIRONMENT="development", FRONTEND_URL=FRONTEND_URL)
+    assert FRONTEND_URL in s.ALLOWED_ORIGINS
     assert "http://localhost:5173" in s.ALLOWED_ORIGINS
 
 
 def test_settings_allowed_origins_prod():
-    s = Settings(ENVIRONMENT="production", FRONTEND_URL="https://zephyr.vercel.app")
-    assert s.ALLOWED_ORIGINS == ["https://zephyr.vercel.app"]
+    s = Settings(ENVIRONMENT="production", FRONTEND_URL=FRONTEND_URL)
+    assert s.ALLOWED_ORIGINS == [FRONTEND_URL]
 
 
 def test_dependency_singletons():

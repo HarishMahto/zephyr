@@ -5,7 +5,7 @@ from app.services.gemini_service import GeminiService
 
 
 def test_gemini_service_chat_and_history():
-    """GeminiService sends message, extracts Google Search sources, stores history, and clears."""
+    """GeminiService sends message and stores history."""
     with patch("app.services.gemini_service.genai.Client") as mock_client_cls:
         mock_client = MagicMock()
         mock_response = MagicMock()
@@ -14,7 +14,9 @@ def test_gemini_service_chat_and_history():
         chunk.web.uri = "https://www.who.int/air"
         chunk.web.title = "WHO Air Quality"
         mock_response.candidates = [MagicMock()]
-        mock_response.candidates[0].grounding_metadata.grounding_chunks = [chunk]
+        mock_response.candidates[0].grounding_metadata.grounding_chunks = [
+            chunk
+        ]
         mock_client.models.generate_content.return_value = mock_response
         mock_client_cls.return_value = mock_client
 
@@ -57,3 +59,17 @@ def test_gemini_service_truncates_history():
             service.chat(session_id="s_long", message=f"msg {i}")
 
         assert len(service._get_history("s_long")) == service.MAX_HISTORY
+
+
+def test_extract_sources_handles_empty_and_malformed_response():
+    """_extract_sources returns [] on empty candidates or unexpected errors."""
+    empty_resp = MagicMock()
+    empty_resp.candidates = []
+    assert GeminiService._extract_sources(empty_resp) == []
+
+    class BrokenResponse:
+        @property
+        def candidates(self):
+            raise RuntimeError("corrupt metadata")
+
+    assert GeminiService._extract_sources(BrokenResponse()) == []

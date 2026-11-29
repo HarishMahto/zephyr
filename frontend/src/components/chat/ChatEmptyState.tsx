@@ -1,3 +1,10 @@
+/**
+ * ChatEmptyState — Welcome screen shown when no messages exist in the chat yet.
+ *
+ * Displays the Zephyr AI avatar, a greeting headline, and a grid of suggested
+ * prompt chips.  Clicking a chip fires {@link onSelectPrompt} to pre-fill the
+ * input bar and kick off the conversation.
+ */
 import React from 'react';
 import { Box, Chip, Typography, useTheme } from '@mui/material';
 import { WbSunny, Home, DirectionsBus, Masks, Spa } from '@mui/icons-material';
@@ -18,7 +25,7 @@ interface ChatEmptyStateProps {
 }
 
 /** Empty-conversation welcome view with one-click suggested prompts. */
-export const ChatEmptyState: React.FC<ChatEmptyStateProps> = ({ onSelectPrompt }) => {
+const ChatEmptyState: React.FC<ChatEmptyStateProps> = ({ onSelectPrompt }) => {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -82,3 +89,5 @@ export const ChatEmptyState: React.FC<ChatEmptyStateProps> = ({ onSelectPrompt }
     </motion.div>
   );
 };
+
+export default ChatEmptyState;

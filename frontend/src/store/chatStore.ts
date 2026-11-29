@@ -5,9 +5,11 @@ import { sendChatMessage } from '@/services/api';
 
 interface ChatState {
   messages: Message[];
+  draftText: string;
   sessionId: string;
   isLoading: boolean;
   error: string | null;
+  setDraftText: (text: string) => void;
   addMessage: (msg: Message) => void;
   sendMessage: (text: string, city?: string, aqi?: number) => Promise<void>;
   clearChat: () => void;
@@ -21,9 +23,12 @@ export const useChatStore = create<ChatState>()(
   persist(
     (set, get) => ({
       messages: [],
+      draftText: '',
       sessionId: generateSessionId(),
       isLoading: false,
       error: null,
+
+      setDraftText: (draftText) => set({ draftText }),
 
       addMessage: (msg) =>
         set((state) => ({ messages: [...state.messages, msg] })),

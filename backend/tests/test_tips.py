@@ -48,7 +48,9 @@ def test_get_tips_strips_markdown_fences(client, mock_gemini, sample_profile):
     assert data[0]["category"] == "indoor"
 
 
-def test_get_tips_invalid_json_returns_503(client, mock_gemini, sample_profile):
+def test_get_tips_invalid_json_returns_503(
+    client, mock_gemini, sample_profile
+):
     """Malformed JSON from Gemini returns 503."""
     mock_gemini.chat.return_value = "Not valid JSON"
 
@@ -57,7 +59,9 @@ def test_get_tips_invalid_json_returns_503(client, mock_gemini, sample_profile):
     assert "Could not generate tips" in response.json()["detail"]
 
 
-def test_get_tips_gemini_exception_returns_503(client, mock_gemini, sample_profile):
+def test_get_tips_gemini_exception_returns_503(
+    client, mock_gemini, sample_profile
+):
     """Unhandled exception from Gemini returns 503."""
     mock_gemini.chat.side_effect = RuntimeError("API failure")
 

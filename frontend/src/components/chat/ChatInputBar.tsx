@@ -1,3 +1,10 @@
+/**
+ * ChatInputBar — Sticky input row at the bottom of the Zephyr chat interface.
+ *
+ * Contains a multi-line text field that expands up to 4 rows, a send button
+ * that disables while a response is loading, and a character-count indicator.
+ * Pressing Enter without Shift submits the message; Shift+Enter adds a newline.
+ */
 import React from 'react';
 import { Box, CircularProgress, IconButton, TextField, Tooltip, Typography, useTheme } from '@mui/material';
 import { Send } from '@mui/icons-material';
@@ -14,7 +21,7 @@ interface ChatInputBarProps {
 }
 
 /** Multiline chat input field and send button with screen-reader loading status. */
-export const ChatInputBar: React.FC<ChatInputBarProps> = ({
+const ChatInputBar: React.FC<ChatInputBarProps> = ({
   inputRef,
   value,
   isLoading,
@@ -106,3 +113,5 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
     </Box>
   );
 };
+
+export default ChatInputBar;

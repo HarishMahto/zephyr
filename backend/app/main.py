@@ -21,7 +21,7 @@ app = FastAPI(
     redoc_url=None,
 )
 
-# ── CORS ──────────────────────────────────────────────────────────────────────
+# ── CORS ─────────────────────────────────────────────────────────────────────
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ALLOWED_ORIGINS,
@@ -41,7 +41,7 @@ async def add_security_headers(request: Request, call_next):
     return response
 
 
-# ── Routers ───────────────────────────────────────────────────────────────────
+# ── Routers ──────────────────────────────────────────────────────────────────
 app.include_router(health.router, prefix="/api")
 app.include_router(chat.router, prefix="/api")
 app.include_router(aqi.router, prefix="/api")

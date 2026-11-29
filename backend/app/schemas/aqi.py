@@ -1,3 +1,5 @@
+"""Pydantic schemas for air quality, weather, UV, and heatmap endpoints."""
+
 from pydantic import BaseModel
 from typing import Optional, Dict, List
 

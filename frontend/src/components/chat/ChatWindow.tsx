@@ -1,4 +1,11 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+/**
+ * ChatWindow — Main Zephyr AI conversational interface.
+ *
+ * Orchestrates the header status bar (showing active city AQI and Clear Chat
+ * button), scrollable ARIA-live message log, suggested empty state prompts,
+ * and sticky multiline input bar backed by {@link useChatStore}.
+ */
+import React, { useCallback, useEffect, useRef } from 'react';
 import { Box, Typography, IconButton, Chip, Tooltip, useTheme } from '@mui/material';
 import { DeleteOutline, Air } from '@mui/icons-material';
 import { AnimatePresence } from 'framer-motion';
@@ -7,18 +14,20 @@ import { useChatStore } from '@/store/chatStore';
 import { useAQIStore } from '@/store/aqiStore';
 import { useProfileStore } from '@/store/profileStore';
 import { BRAND } from '@/theme/zephyrTheme';
-import { MessageBubble } from '@/components/chat/MessageBubble';
-import { ChatEmptyState } from '@/components/chat/ChatEmptyState';
-import { ChatInputBar } from '@/components/chat/ChatInputBar';
+import MessageBubble from '@/components/chat/MessageBubble';
+import ChatEmptyState from '@/components/chat/ChatEmptyState';
+import ChatInputBar from '@/components/chat/ChatInputBar';
 
-/** Main Zephyr AI chat window orchestrating header, message log, and input bar. */
+/**
+ * Primary chat panel handling message submission, auto-scroll, and quick prompts.
+ */
 const ChatWindow: React.FC = () => {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
-  const { messages, isLoading, sendMessage, clearChat } = useChatStore();
+  const { messages, draftText, isLoading, setDraftText, sendMessage, clearChat } =
+    useChatStore();
   const { data: aqiData } = useAQIStore();
   const { profile } = useProfileStore();
-  const [inputValue, setInputValue] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -31,11 +40,11 @@ const ChatWindow: React.FC = () => {
   }, [messages, scrollToBottom]);
 
   const handleSend = useCallback(async () => {
-    const text = inputValue.trim();
+    const text = draftText.trim();
     if (!text || isLoading) return;
-    setInputValue('');
+    setDraftText('');
     await sendMessage(text, profile?.city ?? aqiData?.city, aqiData?.aqi);
-  }, [inputValue, isLoading, sendMessage, profile?.city, aqiData]);
+  }, [draftText, isLoading, setDraftText, sendMessage, profile?.city, aqiData]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -47,10 +56,13 @@ const ChatWindow: React.FC = () => {
     [handleSend],
   );
 
-  const handleSuggestedPrompt = useCallback((prompt: string) => {
-    setInputValue(prompt);
-    inputRef.current?.focus();
-  }, []);
+  const handleSuggestedPrompt = useCallback(
+    (prompt: string) => {
+      setDraftText(prompt);
+      inputRef.current?.focus();
+    },
+    [setDraftText],
+  );
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
@@ -153,9 +165,9 @@ const ChatWindow: React.FC = () => {
 
       <ChatInputBar
         inputRef={inputRef}
-        value={inputValue}
+        value={draftText}
         isLoading={isLoading}
-        onChange={setInputValue}
+        onChange={setDraftText}
         onKeyDown={handleKeyDown}
         onSend={handleSend}
       />

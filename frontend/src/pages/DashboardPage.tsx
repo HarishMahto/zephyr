@@ -6,7 +6,7 @@ import WeatherUVCard from '@/components/aqi/WeatherUVCard';
 import IndiaAQIMap from '@/components/aqi/IndiaAQIMap';
 import FamilySummaryGrid from '@/components/profile/FamilySummaryGrid';
 import ProfileSetup from '@/components/profile/ProfileSetup';
-import { MemberDetailView } from '@/components/dashboard/MemberDetailView';
+import MemberDetailView from '@/components/dashboard/MemberDetailView';
 import { useProfileStore } from '@/store/profileStore';
 import { useFamilyStore } from '@/store/familyStore';
 import { useAQIStore } from '@/store/aqiStore';

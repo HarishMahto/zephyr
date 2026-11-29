@@ -1,3 +1,5 @@
+"""Pydantic schemas for user household profiles and personalised tips."""
+
 from pydantic import BaseModel, Field
 from typing import List, Literal, Optional
 

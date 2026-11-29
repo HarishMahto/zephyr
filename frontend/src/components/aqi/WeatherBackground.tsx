@@ -1,9 +1,22 @@
+/**
+ * WeatherBackground — Ambient atmospheric background layer matched to weather.
+ *
+ * Maps live WMO weather conditions and wind speeds via {@link resolveWeatherScene}
+ * onto AI-generated weather backdrop art, contrast scrims, and subtle animated
+ * particles (rain drops, lightning flashes, wind streaks, solar halos, clouds).
+ */
 import React from 'react';
 import { Box, useTheme } from '@mui/material';
 import { motion } from 'framer-motion';
 
 export type WeatherScene = 'rain' | 'storm' | 'windy' | 'sunny' | 'fog' | 'cloudy';
 
+const CLOUD_BG_COLORS: Record<'fog' | 'cloudy', { dark: string; light: string }> = {
+  fog: { dark: 'rgba(148,163,184,0.14)', light: 'rgba(148,163,184,0.28)' },
+  cloudy: { dark: 'rgba(148,163,184,0.1)', light: 'rgba(255,255,255,0.65)' },
+};
+
+/** Resolve a human-readable condition string and wind speed into a scene key. */
 export const resolveWeatherScene = (condition: string, windSpeed = 0): WeatherScene => {
   const c = condition.toLowerCase();
   if (c.includes('thunder') || c.includes('storm')) return 'storm';
@@ -220,14 +233,7 @@ const WeatherBackground: React.FC<WeatherBackgroundProps> = ({
               width: cloud.width,
               height: cloud.height,
               borderRadius: '999px',
-              background:
-                scene === 'fog'
-                  ? isDark
-                    ? 'rgba(148,163,184,0.14)'
-                    : 'rgba(148,163,184,0.28)'
-                  : isDark
-                    ? 'rgba(148,163,184,0.1)'
-                    : 'rgba(255,255,255,0.65)',
+              background: CLOUD_BG_COLORS[scene][isDark ? 'dark' : 'light'],
               filter: scene === 'fog' ? 'blur(26px)' : 'blur(18px)',
             }}
             animate={{ x: ['0vw', '135vw'] }}

@@ -1,3 +1,5 @@
+"""Pydantic request and response schemas for AI chat endpoints."""
+
 from pydantic import BaseModel, Field
 from typing import List, Optional
 

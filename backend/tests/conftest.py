@@ -13,7 +13,9 @@ from app.schemas.aqi import AQIData
 def mock_gemini():
     """Mock GeminiService."""
     mock = MagicMock()
-    mock.chat.return_value = "Here are some tips to help you breathe cleaner air today."
+    mock.chat.return_value = (
+        "Here are some tips to help you breathe cleaner air today."
+    )
     mock.chat_with_sources.return_value = (
         "Here are some tips to help you breathe cleaner air today.",
         [{"title": "WHO Air Quality", "url": "https://www.who.int"}],

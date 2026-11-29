@@ -8,7 +8,10 @@ describe('Navbar', () => {
   const renderNavbar = (initialRoute = '/') =>
     render(
       <ThemeProvider theme={zephyrTheme}>
-        <MemoryRouter initialEntries={[initialRoute]}>
+        <MemoryRouter
+          initialEntries={[initialRoute]}
+          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+        >
           <Navbar />
         </MemoryRouter>
       </ThemeProvider>,
@@ -53,7 +56,10 @@ describe('Navbar', () => {
     fireEvent.click(toggleBtns[0]);
     render(
       <ThemeProvider theme={getZephyrTheme('light')}>
-        <MemoryRouter initialEntries={['/']}>
+        <MemoryRouter
+          initialEntries={['/']}
+          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+        >
           <Navbar />
         </MemoryRouter>
       </ThemeProvider>,

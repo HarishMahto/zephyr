@@ -1,3 +1,10 @@
+/**
+ * IndoorAirGuideCard — Step-by-step indoor air quality improvement guide card.
+ *
+ * Renders a numbered checklist of actionable steps a user can take to improve
+ * the air quality inside their home (e.g. ventilation timing, air purifier
+ * placement, plant selection).  Steps are sourced from {@link INDOOR_AIR_STEPS}.
+ */
 import React from 'react';
 import { Box, Card, CardContent, Typography } from '@mui/material';
 import { Home } from '@mui/icons-material';
@@ -5,8 +12,10 @@ import { alpha } from '@mui/material/styles';
 import { BRAND } from '@/theme/zephyrTheme';
 import { INDOOR_AIR_STEPS } from '@/data/dashboardTips';
 
-/** Step-by-step indoor air quality improvement guide card. */
-export const IndoorAirGuideCard: React.FC = () => (
+/**
+ * Full-width card listing numbered indoor air quality improvement steps.
+ */
+const IndoorAirGuideCard: React.FC = () => (
   <Card>
     <CardContent sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
@@ -48,3 +57,5 @@ export const IndoorAirGuideCard: React.FC = () => (
     </CardContent>
   </Card>
 );
+
+export default IndoorAirGuideCard;

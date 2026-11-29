@@ -16,7 +16,13 @@ def test_aqi_data_shape(client):
     """AQI response includes required fields."""
     response = client.get("/api/aqi", params={"city": "Delhi"})
     data = response.json()
-    for field in ["city", "aqi", "dominantPollutant", "timestamp", "pollutants"]:
+    for field in [
+        "city",
+        "aqi",
+        "dominantPollutant",
+        "timestamp",
+        "pollutants",
+    ]:
         assert field in data
 
 
@@ -48,7 +54,12 @@ def test_india_heatmap_endpoint(client, mock_aqi_service):
         source="open-meteo-live",
         points=[
             HeatmapPoint(
-                city="Delhi", lat=28.61, lon=77.21, aqi=186, pm25=72.0, pm10=140.0
+                city="Delhi",
+                lat=28.61,
+                lon=77.21,
+                aqi=186,
+                pm25=72.0,
+                pm10=140.0,
             )
         ],
     )

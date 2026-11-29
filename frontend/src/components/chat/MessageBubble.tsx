@@ -1,4 +1,15 @@
-import React, { useCallback, useState } from 'react';
+/**
+ * MessageBubble — Animated chat bubble for the Zephyr AI chat interface.
+ *
+ * Renders both user and assistant messages with distinct visual styling.
+ * Assistant bubbles include a SmartToy avatar, grounding source chips,
+ * and a copy-to-clipboard button.  User bubbles are aligned to the right
+ * with a person avatar.
+ *
+ * Also exports the {@link TypingIndicator} component used while the assistant
+ * is generating a response.
+ */
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Box, Typography, IconButton, Chip, Avatar, Tooltip, useTheme } from '@mui/material';
 import { Person, ContentCopy, SmartToy, Public } from '@mui/icons-material';
 import { motion } from 'framer-motion';
@@ -26,16 +37,25 @@ const TypingIndicator: React.FC = () => (
 );
 
 /** Renders a single user or assistant chat message bubble with copy & source chips. */
-export const MessageBubble: React.FC<{ message: Message }> = ({ message }) => {
+const MessageBubble: React.FC<{ message: Message }> = ({ message }) => {
   const isUser = message.sender === 'user';
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    },
+    [],
+  );
 
   const handleCopy = useCallback(() => {
     navigator.clipboard.writeText(message.text).then(() => {
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
     });
   }, [message.text]);
 
@@ -153,7 +173,7 @@ export const MessageBubble: React.FC<{ message: Message }> = ({ message }) => {
                   size="small"
                   onClick={handleCopy}
                   sx={{ p: 0.3, color: 'text.secondary', '&:hover': { color: 'primary.main' } }}
-                  aria-label="Copy message"
+                  aria-label={copied ? 'Copied message' : 'Copy message'}
                 >
                   <ContentCopy sx={{ fontSize: 12 }} />
                 </IconButton>
@@ -165,3 +185,5 @@ export const MessageBubble: React.FC<{ message: Message }> = ({ message }) => {
     </motion.div>
   );
 };
+
+export default MessageBubble;

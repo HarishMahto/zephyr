@@ -4,9 +4,15 @@ import os
 from typing import Any, Dict, List, Tuple
 from google import genai
 from google.genai import types as genai_types
+from google.genai.types import HarmBlockThreshold, HarmCategory
 
 from app.config import settings
 from app.services.prompt_builder import build_system_prompt
+
+HARASSMENT_SAFETY = genai_types.SafetySetting(
+    category=HarmCategory.HARM_CATEGORY_HARASSMENT,
+    threshold=HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+)
 
 
 class GeminiService:
@@ -16,7 +22,9 @@ class GeminiService:
     MAX_HISTORY = 20  # messages to keep in context
 
     def __init__(self) -> None:
-        api_key = settings.GEMINI_API_KEY or os.environ.get("GEMINI_API_KEY", "")
+        api_key = settings.GEMINI_API_KEY or os.environ.get(
+            "GEMINI_API_KEY", ""
+        )
         self._client = genai.Client(api_key=api_key)
         # In-memory session store: { sessionId: [history items] }
         self._sessions: Dict[str, List[genai_types.Content]] = {}
@@ -32,7 +40,7 @@ class GeminiService:
 
     @staticmethod
     def _extract_sources(response: object) -> List[Dict[str, str]]:
-        """Extract Google Search grounding citations from response metadata."""
+        """Extract Google Search grounding citations from response."""
         sources: List[Dict[str, str]] = []
         try:
             candidates = getattr(response, "candidates", None) or []
@@ -43,12 +51,13 @@ class GeminiService:
             seen: set[str] = set()
             for chunk in chunks:
                 web = getattr(chunk, "web", None)
-                if web and getattr(web, "uri", None) and web.uri not in seen:
-                    seen.add(web.uri)
+                uri = getattr(web, "uri", None) if web else None
+                if uri and uri not in seen:
+                    seen.add(uri)
                     sources.append(
                         {
-                            "title": getattr(web, "title", None) or web.uri,
-                            "url": web.uri,
+                            "title": getattr(web, "title", None) or uri,
+                            "url": uri,
                         }
                     )
         except Exception:
@@ -64,7 +73,7 @@ class GeminiService:
         user_profile: dict | None = None,
         use_search: bool = True,
     ) -> Tuple[str, List[Dict[str, str]]]:
-        """Send a message with optional Google Search grounding and return reply + sources."""
+        """Send message with optional Google Search grounding."""
         system_prompt = build_system_prompt(
             city=city, aqi=aqi, user_profile=user_profile
         )
@@ -90,12 +99,7 @@ class GeminiService:
                 temperature=0.7,
                 max_output_tokens=1024,
                 tools=tools,
-                safety_settings=[
-                    genai_types.SafetySetting(
-                        category=genai_types.HarmCategory.HARM_CATEGORY_HARASSMENT,
-                        threshold=genai_types.HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
-                    ),
-                ],
+                safety_settings=[HARASSMENT_SAFETY],
             ),
         )
 

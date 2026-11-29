@@ -15,8 +15,8 @@ import { useAQIStore } from '@/store/aqiStore';
 import { useProfileStore } from '@/store/profileStore';
 import { getAQILevel, POLLUTANTS } from '@/constants/aqi';
 import { BRAND } from '@/theme/zephyrTheme';
-import { AQIGauge } from '@/components/aqi/AQIGauge';
-import { PollutantRow } from '@/components/aqi/PollutantRow';
+import AQIGauge from '@/components/aqi/AQIGauge';
+import PollutantRow from '@/components/aqi/PollutantRow';
 
 const AQI_ICONS: Record<string, React.ReactNode> = {
   good: <SentimentSatisfiedAlt fontSize="small" />,
@@ -162,12 +162,12 @@ const AQICard: React.FC<AQICardProps> = ({ cityOverride, compact = false }) => {
               .slice(0, compact ? 3 : undefined)
               .map(([key, value], i) => {
                 const meta = POLLUTANTS[key as keyof typeof POLLUTANTS];
-                if (!meta || value === undefined) return null;
+                if (!meta || typeof value !== 'number') return null;
                 return (
                   <PollutantRow
                     key={key}
                     label={meta.label}
-                    value={value as number}
+                    value={value}
                     unit={meta.unit}
                     description={meta.description}
                     threshold={meta.dangerThreshold}

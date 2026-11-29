@@ -55,13 +55,25 @@ class AQIService:
 
     def __init__(self) -> None:
         self._cache: dict[str, tuple[AQIData, float]] = {}
-        self._heatmap_cache: Optional[tuple[IndiaHeatmapResponse, float]] = None
+        self._heatmap_cache: Optional[tuple[IndiaHeatmapResponse, float]] = (
+            None
+        )
 
     @staticmethod
     def _http_get_json(url: str, timeout: int = 10) -> Any:
         """Perform an HTTP GET request and return parsed JSON."""
         with httpx.Client(timeout=timeout) as client:
             resp = client.get(url)
+            resp.raise_for_status()
+            return resp.json()
+
+    @staticmethod
+    def _http_post_json(
+        url: str, payload: dict[str, Any], timeout: int = 10
+    ) -> Any:
+        """Perform an HTTP POST JSON request and return parsed JSON."""
+        with httpx.Client(timeout=timeout) as client:
+            resp = client.post(url, json=payload)
             resp.raise_for_status()
             return resp.json()
 
@@ -89,7 +101,9 @@ class AQIService:
             for idx, (city_name, lat, lon, fallback_aqi) in enumerate(
                 INDIA_HEATMAP_STATIONS
             ):
-                curr = items[idx].get("current", {}) if idx < len(items) else {}
+                curr = (
+                    items[idx].get("current", {}) if idx < len(items) else {}
+                )
                 aqi_val = int(curr.get("us_aqi") or fallback_aqi)
                 pm25_val = float(curr.get("pm2_5") or round(aqi_val * 0.42, 1))
                 pm10_val = float(curr.get("pm10") or round(aqi_val * 0.78, 1))
@@ -170,7 +184,9 @@ class AQIService:
         self._store(cache_key, data)
         return data
 
-    def _fetch_google_aqi(self, city: str, coords: Tuple[float, float]) -> AQIData:
+    def _fetch_google_aqi(
+        self, city: str, coords: Tuple[float, float]
+    ) -> AQIData:
         """Fetch real-time AQI from Google Maps Platform Air Quality API."""
         url = (
             "https://airquality.googleapis.com/v1/currentConditions:lookup"
@@ -180,14 +196,13 @@ class AQIService:
             "location": {"latitude": coords[0], "longitude": coords[1]},
             "extraComputations": ["POLLUTANT_CONCENTRATION", "LOCAL_AQI"],
         }
-        with httpx.Client(timeout=10) as client:
-            resp = client.post(url, json=payload)
-            resp.raise_for_status()
-            body = resp.json()
+        body = self._http_post_json(url, payload, timeout=10)
 
         indexes = body.get("indexes", [])
         aqi_val = int(indexes[0].get("aqi", 100)) if indexes else 100
-        dominant = indexes[0].get("dominantPollutant", "pm25") if indexes else "pm25"
+        dominant = (
+            indexes[0].get("dominantPollutant", "pm25") if indexes else "pm25"
+        )
 
         pollutants: dict[str, float] = {}
         for pol in body.get("pollutants", []):
@@ -242,7 +257,9 @@ class AQIService:
             coordinates={"lat": coords[0], "lon": coords[1]},
         )
 
-    def _fetch_open_meteo(self, city: str, coords: Tuple[float, float]) -> AQIData:
+    def _fetch_open_meteo(
+        self, city: str, coords: Tuple[float, float]
+    ) -> AQIData:
         """Fallback: hit Open-Meteo air quality API."""
         lat, lon = coords
         url = (

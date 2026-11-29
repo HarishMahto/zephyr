@@ -23,7 +23,7 @@ def get_aqi(
     lon: Optional[float] = Query(None, ge=-180, le=180),
     aqi_service: AQIService = Depends(get_aqi_service),
 ) -> AQIData:
-    """Fetch real-time AQI, weather, and UV data for the given city/coordinates."""
+    """Fetch real-time AQI, weather, and UV for the given city/coords."""
     try:
         return aqi_service.fetch(city, lat=lat, lon=lon)
     except Exception as exc:

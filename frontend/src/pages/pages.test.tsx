@@ -38,7 +38,9 @@ beforeAll(() => {
 const wrap = (ui: React.ReactElement, mode: 'dark' | 'light' = 'dark') =>
   render(
     <ThemeProvider theme={mode === 'light' ? getZephyrTheme('light') : zephyrTheme}>
-      <MemoryRouter>{ui}</MemoryRouter>
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        {ui}
+      </MemoryRouter>
     </ThemeProvider>,
   );
 
@@ -63,6 +65,7 @@ describe('Pages', () => {
     });
     useChatStore.setState({
       messages: [],
+      draftText: '',
       isLoading: false,
       error: null,
       sendMessage: jest.fn(),
@@ -82,6 +85,16 @@ describe('Pages', () => {
     wrap(<DashboardPage />);
     expect(screen.getByText('Family Summary Dashboard')).toBeInTheDocument();
     expect(screen.getByText(/India Live AQI Heatmap/i)).toBeInTheDocument();
+
+    // Open Setup Profile from Summary View, save it, and verify return to dashboard
+    useProfileStore.setState({ profile: null, isComplete: false });
+    fireEvent.click(screen.getByText('Setup Profile'));
+    fireEvent.change(screen.getByPlaceholderText(/Delhi, Mumbai/i), { target: { value: 'Delhi' } });
+    fireEvent.click(screen.getByText('Next'));
+    fireEvent.click(screen.getByText('Next'));
+    fireEvent.click(screen.getByText('Next'));
+    fireEvent.click(screen.getByText('Save Profile'));
+    expect(screen.getByText('Family Summary Dashboard')).toBeInTheDocument();
 
     // Click a member card in Summary View to open Member Detail Dashboard
     const members = useFamilyStore.getState().members;
@@ -127,9 +140,13 @@ describe('Pages', () => {
     expect(screen.getByText('Family Summary Dashboard')).toBeInTheDocument();
   });
 
-  it('renders ChatPage', () => {
+  it('renders ChatPage and lets sidebar quick prompts populate chat input', () => {
     wrap(<ChatPage />);
     expect(screen.getByText('Zephyr Assistant')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Use prompt: What mask should I buy/i }));
+    const input = screen.getByPlaceholderText(/Ask about air quality/i) as HTMLInputElement;
+    expect(input.value).toBe('What mask should I buy for PM2.5?');
   });
 
   it('renders AboutPage', () => {

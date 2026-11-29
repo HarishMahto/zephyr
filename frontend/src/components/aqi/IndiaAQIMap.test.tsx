@@ -25,8 +25,26 @@ const MEMBERS: FamilyMember[] = [
 ];
 
 describe('IndiaAQIMap', () => {
+  let getContextSpy: jest.SpyInstance;
+
   beforeEach(() => {
     jest.clearAllMocks();
+    const mockGrad = { addColorStop: jest.fn() };
+    const mockCtx = {
+      clearRect: jest.fn(),
+      createRadialGradient: jest.fn(() => mockGrad),
+      beginPath: jest.fn(),
+      arc: jest.fn(),
+      fill: jest.fn(),
+      fillStyle: '',
+    };
+    getContextSpy = jest
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(mockCtx as unknown as CanvasRenderingContext2D);
+  });
+
+  afterEach(() => {
+    getContextSpy.mockRestore();
   });
 
   it('renders live Leaflet map, fetches Open-Meteo heatmap, toggles heatmap, and handles pin click', async () => {

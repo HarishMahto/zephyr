@@ -8,7 +8,8 @@ from app.dependencies import get_gemini_service
 router = APIRouter(tags=["Tips"])
 
 TIPS_PROMPT_TEMPLATE = """
-Based on this user profile, generate exactly 6 personalized air quality tips as a JSON array.
+Based on this user profile, generate exactly 6 personalized air quality
+tips as a JSON array.
 
 User Profile:
 - City: {city}
@@ -34,7 +35,8 @@ Return ONLY valid JSON array with this exact structure (no markdown):
   }}
 ]
 
-Make tips highly specific to the user's city ({city}), family composition, and stated concerns.
+Make tips highly specific to the user's city ({city}),
+family composition, and stated concerns.
 """
 
 

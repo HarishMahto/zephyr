@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
 import zephyrTheme from '@/theme/zephyrTheme';
 import ChatWindow from './ChatWindow';
@@ -14,6 +14,7 @@ describe('ChatWindow', () => {
     useAQIStore.setState({ data: null, isLoading: false, error: null });
     useChatStore.setState({
       messages: [],
+      draftText: '',
       isLoading: false,
       error: null,
       sendMessage: jest.fn().mockResolvedValue(undefined),
@@ -54,7 +55,7 @@ describe('ChatWindow', () => {
     expect(clearChat).toHaveBeenCalledTimes(1);
   });
 
-  it('renders messages and copies assistant message', () => {
+  it('renders messages and copies assistant message', async () => {
     useAQIStore.setState({
       data: {
         city: 'Delhi',
@@ -78,7 +79,7 @@ describe('ChatWindow', () => {
       ],
     });
 
-    render(
+    const { unmount } = render(
       <ThemeProvider theme={zephyrTheme}>
         <ChatWindow />
       </ThemeProvider>,
@@ -91,5 +92,9 @@ describe('ChatWindow', () => {
 
     fireEvent.click(screen.getByLabelText('Copy message'));
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('Hello! Stay safe.');
+    await waitFor(() => {
+      expect(screen.getByLabelText('Copied message')).toBeInTheDocument();
+    });
+    unmount();
   });
 });

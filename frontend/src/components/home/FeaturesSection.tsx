@@ -1,3 +1,18 @@
+/**
+ * FeaturesSection — Six-card feature showcase grid on the Home page.
+ *
+ * Each card animates into view using Framer Motion's `whileInView` trigger.
+ * Cards highlight on hover with a colour-matched border and an icon rotation
+ * micro-animation via CSS transition.
+ *
+ * Features presented:
+ *  - AI-Powered Chat (Gemini 2.0)
+ *  - Real-Time AQI Dashboard
+ *  - Family Profiles
+ *  - Personalised Eco Tips
+ *  - Health Impact Insights
+ *  - Instant AQI Alerts
+ */
 import React from 'react';
 import { Box, Card, CardContent, Chip, Container, Grid, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
@@ -58,6 +73,10 @@ const FEATURES: FeatureItem[] = [
   },
 ];
 
+/**
+ * Individual animated feature card used inside {@link FeaturesSection}.
+ * Fades and slides up when it enters the viewport for the first time.
+ */
 const FeatureCard: React.FC<FeatureItem> = ({ icon, title, description, color, delay }) => (
   <motion.div
     initial={{ opacity: 0, y: 32 }}
@@ -106,8 +125,8 @@ const FeatureCard: React.FC<FeatureItem> = ({ icon, title, description, color, d
   </motion.div>
 );
 
-/** Six-card feature showcase grid on the Home page. */
-export const FeaturesSection: React.FC = () => (
+/** Six-card feature showcase section on the Home page. */
+const FeaturesSection: React.FC = () => (
   <Box sx={{ py: 12 }}>
     <Container maxWidth="lg">
       <Box sx={{ textAlign: 'center', mb: 8 }}>
@@ -147,3 +166,5 @@ export const FeaturesSection: React.FC = () => (
     </Container>
   </Box>
 );
+
+export default FeaturesSection;

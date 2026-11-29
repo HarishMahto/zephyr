@@ -1,3 +1,9 @@
+/**
+ * PollutantRow — Single-row progress indicator for an individual air pollutant.
+ *
+ * Displays the pollutant label, current concentration, unit, and an animated
+ * LinearProgress bar scaled relative to its safe threshold.
+ */
 import React from 'react';
 import { Box, LinearProgress, Tooltip, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
@@ -14,7 +20,7 @@ interface PollutantRowProps {
 }
 
 /** Single pollutant concentration bar with threshold highlighting. */
-export const PollutantRow: React.FC<PollutantRowProps> = ({
+const PollutantRow: React.FC<PollutantRowProps> = ({
   label,
   value,
   unit,
@@ -75,3 +81,5 @@ export const PollutantRow: React.FC<PollutantRowProps> = ({
     </motion.div>
   );
 };
+
+export default PollutantRow;

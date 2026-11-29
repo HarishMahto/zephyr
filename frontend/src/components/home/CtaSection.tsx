@@ -1,3 +1,10 @@
+/**
+ * CtaSection — Bottom call-to-action banner on the Home page.
+ *
+ * Presents a gradient-background panel with a headline, brief copy, and two
+ * CTA buttons ("Get Started Free" → chat, "See Live AQI Map" → dashboard).
+ * The entire block animates in with Framer Motion when it enters the viewport.
+ */
 import React from 'react';
 import { Box, Button, Container, Typography } from '@mui/material';
 import { ArrowForward } from '@mui/icons-material';
@@ -5,8 +12,10 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ROUTES } from '@/constants/routes';
 
-/** Bottom call-to-action banner encouraging users to try Zephyr. */
-export const CtaSection: React.FC = () => (
+/**
+ * Conversion-optimised CTA banner rendered at the bottom of the Home page.
+ */
+const CtaSection: React.FC = () => (
   <Box sx={{ py: 12, position: 'relative', overflow: 'hidden' }}>
     <Box
       aria-hidden="true"
@@ -55,3 +64,5 @@ export const CtaSection: React.FC = () => (
     </Container>
   </Box>
 );
+
+export default CtaSection;

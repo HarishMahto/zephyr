@@ -1,3 +1,19 @@
+/**
+ * MemberDetailView — Full detailed dashboard for a single family member.
+ *
+ * Shows the member's live AQI card, weather/UV card, weather background,
+ * personalised eco-tips, and an indoor air quality improvement guide.  A tab
+ * strip lets the user switch between "Air Quality" and "Eco Tips" views.
+ * Clicking "Back to Family Summary" fires {@link onBack} to return to the grid.
+ *
+ * @example
+ * <MemberDetailView
+ *   member={selectedMember}
+ *   liveAqi={aqiData}
+ *   onBack={handleBack}
+ *   onEditProfile={handleEdit}
+ * />
+ */
 import React, { useState } from 'react';
 import { Box, Button, Chip, Container, Grid, Tab, Tabs, Typography } from '@mui/material';
 import { Air, ArrowBack, Lightbulb, LocationOn, Person } from '@mui/icons-material';
@@ -6,7 +22,7 @@ import AQICard from '@/components/aqi/AQICard';
 import WeatherUVCard from '@/components/aqi/WeatherUVCard';
 import WeatherBackground from '@/components/aqi/WeatherBackground';
 import TipCard from '@/components/tips/TipCard';
-import { IndoorAirGuideCard } from '@/components/dashboard/IndoorAirGuideCard';
+import IndoorAirGuideCard from '@/components/dashboard/IndoorAirGuideCard';
 import { DEMO_TIPS } from '@/data/dashboardTips';
 import { BRAND } from '@/theme/zephyrTheme';
 import type { AQIData, FamilyMember } from '@/types';
@@ -19,7 +35,7 @@ interface MemberDetailViewProps {
 }
 
 /** Personal area dashboard for a selected family member with weather background, AQI, UV, and tips. */
-export const MemberDetailView: React.FC<MemberDetailViewProps> = ({
+const MemberDetailView: React.FC<MemberDetailViewProps> = ({
   member,
   liveAqi,
   onBack,
@@ -116,3 +132,5 @@ export const MemberDetailView: React.FC<MemberDetailViewProps> = ({
     </Box>
   );
 };
+
+export default MemberDetailView;

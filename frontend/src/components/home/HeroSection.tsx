@@ -1,17 +1,28 @@
-import React, { useMemo, useRef } from 'react';
-import {
-  Box, Typography, Button, Container, Grid, Chip, useTheme,
-} from '@mui/material';
+/**
+ * HeroSection — Full-viewport landing hero with parallax scroll effect.
+ *
+ * Renders animated gradient orbs, deterministic floating particles,
+ * a typewriter subtitle cycling through personalised use-cases, CTA buttons,
+ * and the floating {@link HeroPreviewCard}.
+ *
+ * Performance notes:
+ *  - Particle data is a module-level constant (computed once at import time).
+ *  - Scroll-driven parallax and opacity use Framer Motion transforms to avoid
+ *    main-thread layout recalculations.
+ */
+import React, { useRef } from 'react';
+import { Box, Typography, Button, Container, Grid, Chip } from '@mui/material';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   Dashboard, Bolt, ArrowForward, WifiTethering,
-  CheckCircleOutline, LockOutlined, Public, LocationOn, Masks,
+  CheckCircleOutline, LockOutlined, Public,
 } from '@mui/icons-material';
 import { TypeAnimation } from 'react-type-animation';
 import { alpha } from '@mui/material/styles';
 import { BRAND } from '@/theme/zephyrTheme';
 import { ROUTES } from '@/constants/routes';
+import HeroPreviewCard from './HeroPreviewCard';
 
 const TRUST_BADGES = [
   { icon: <CheckCircleOutline sx={{ fontSize: 15, color: BRAND.emerald }} />, text: 'Free to use' },
@@ -20,66 +31,62 @@ const TRUST_BADGES = [
   { icon: <Bolt sx={{ fontSize: 15, color: BRAND.amber }} />, text: 'Real-time data' },
 ];
 
-const HERO_POLLUTANTS = ['PM2.5', 'NO₂', 'O₃'];
+/**
+ * Deterministic particle data computed once at module load.
+ * Values are purely a function of index — no randomness, no re-computation needed.
+ */
+const PARTICLES = Array.from({ length: 20 }, (_, i) => ({
+  id: i,
+  size: ((i * 7) % 4) + 2,
+  color: i % 3 === 0 ? BRAND.cyan : i % 3 === 1 ? BRAND.blue : BRAND.violet,
+  left: `${(i * 17 + 5) % 100}%`,
+  top: `${(i * 23 + 11) % 100}%`,
+  opacity: 0.15 + ((i * 3) % 4) * 0.08,
+  yOffset: -20 - ((i * 13) % 50),
+  xOffset: ((i * 11) % 30) - 15,
+  duration: 6 + ((i * 5) % 8),
+  delay: (i % 5) * 0.8,
+}));
 
-/** Deterministic ambient floating particles behind the hero section. */
-const Particles: React.FC = () => {
-  const particles = useMemo(
-    () =>
-      Array.from({ length: 20 }, (_, i) => ({
-        id: i,
-        size: ((i * 7) % 4) + 2,
-        color: i % 3 === 0 ? BRAND.cyan : i % 3 === 1 ? BRAND.blue : BRAND.violet,
-        left: `${(i * 17 + 5) % 100}%`,
-        top: `${(i * 23 + 11) % 100}%`,
-        opacity: 0.15 + ((i * 3) % 4) * 0.08,
-        yOffset: -20 - ((i * 13) % 50),
-        xOffset: ((i * 11) % 30) - 15,
-        duration: 6 + ((i * 5) % 8),
-        delay: (i % 5) * 0.8,
-      })),
-    [],
-  );
+/** Ambient floating particle layer rendered behind the hero content. */
+const Particles: React.FC = () => (
+  <Box
+    sx={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}
+    aria-hidden="true"
+  >
+    {PARTICLES.map((p) => (
+      <motion.div
+        key={p.id}
+        style={{
+          position: 'absolute',
+          width: p.size,
+          height: p.size,
+          borderRadius: '50%',
+          background: p.color,
+          left: p.left,
+          top: p.top,
+          opacity: p.opacity,
+        }}
+        animate={{
+          y: [0, p.yOffset, 0],
+          x: [0, p.xOffset, 0],
+          opacity: [0.1, 0.5, 0.1],
+        }}
+        transition={{
+          duration: p.duration,
+          repeat: Infinity,
+          ease: 'easeInOut',
+          delay: p.delay,
+        }}
+      />
+    ))}
+  </Box>
+);
 
-  return (
-    <Box
-      sx={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}
-      aria-hidden="true"
-    >
-      {particles.map((p) => (
-        <motion.div
-          key={p.id}
-          style={{
-            position: 'absolute',
-            width: p.size,
-            height: p.size,
-            borderRadius: '50%',
-            background: p.color,
-            left: p.left,
-            top: p.top,
-            opacity: p.opacity,
-          }}
-          animate={{
-            y: [0, p.yOffset, 0],
-            x: [0, p.xOffset, 0],
-            opacity: [0.1, 0.5, 0.1],
-          }}
-          transition={{
-            duration: p.duration,
-            repeat: Infinity,
-            ease: 'easeInOut',
-            delay: p.delay,
-          }}
-        />
-      ))}
-    </Box>
-  );
-};
-
-/** Landing page hero section with animated headline, CTAs, and live AQI preview. */
-export const HeroSection: React.FC = () => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+/**
+ * Landing page hero section with animated headline, CTAs, and live AQI preview.
+ */
+const HeroSection: React.FC = () => {
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const heroY = useTransform(scrollYProgress, [0, 1], ['0%', '25%']);
@@ -231,106 +238,7 @@ export const HeroSection: React.FC = () => {
             </Grid>
 
             <Grid item xs={12} md={5} sx={{ display: { xs: 'none', md: 'block' } }}>
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.3, duration: 0.7, type: 'spring', stiffness: 100 }}
-                className="animate-float"
-              >
-                <Box
-                  sx={{
-                    width: '100%',
-                    aspectRatio: '1',
-                    borderRadius: '32px',
-                    background: 'linear-gradient(135deg, rgba(6,182,212,0.08) 0%, rgba(59,130,246,0.08) 50%, rgba(139,92,246,0.08) 100%)',
-                    border: `1px solid ${alpha(BRAND.cyan, 0.15)}`,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 2,
-                    p: 4,
-                    backdropFilter: 'blur(20px)',
-                    position: 'relative',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {[1, 2, 3].map((ring) => (
-                    <Box
-                      key={ring}
-                      aria-hidden="true"
-                      sx={{
-                        position: 'absolute',
-                        width: `${ring * 30}%`,
-                        aspectRatio: '1',
-                        borderRadius: '50%',
-                        border: `1px solid ${alpha(BRAND.cyan, 0.1 / ring)}`,
-                        animation: `spin-slow ${ring * 10}s linear infinite`,
-                      }}
-                    />
-                  ))}
-
-                  <Box
-                    component="img"
-                    src="/logo.jpg"
-                    alt="Zephyr AI logo"
-                    sx={{
-                      width: 104,
-                      height: 104,
-                      borderRadius: '28px',
-                      objectFit: 'cover',
-                      boxShadow: `0 0 60px ${alpha(BRAND.cyan, 0.45)}`,
-                      mb: 1,
-                      zIndex: 1,
-                    }}
-                  />
-
-                  <Box
-                    sx={{
-                      px: 3,
-                      py: 2,
-                      borderRadius: '16px',
-                      background: isDark ? alpha(BRAND.slate800, 0.85) : alpha('#FFFFFF', 0.9),
-                      border: `1px solid ${alpha(BRAND.amber, 0.3)}`,
-                      textAlign: 'center',
-                      zIndex: 1,
-                      minWidth: 190,
-                    }}
-                  >
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5, mb: 0.5 }}>
-                      <LocationOn sx={{ fontSize: 14, color: BRAND.cyan }} />
-                      <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
-                        Delhi, India
-                      </Typography>
-                    </Box>
-                    <Typography variant="h4" sx={{ fontWeight: 800, color: '#F97316', fontFamily: '"Outfit"' }}>
-                      178
-                    </Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5, color: '#F97316' }}>
-                      <Masks sx={{ fontSize: 14 }} />
-                      <Typography variant="caption" sx={{ color: '#F97316', fontWeight: 600, fontSize: '0.75rem' }}>
-                        Unhealthy for Sensitive
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  <Box sx={{ zIndex: 1, display: 'flex', gap: 1 }}>
-                    {HERO_POLLUTANTS.map((p) => (
-                      <Chip
-                        key={p}
-                        label={p}
-                        size="small"
-                        sx={{
-                          background: alpha(BRAND.cyan, 0.1),
-                          border: `1px solid ${alpha(BRAND.cyan, 0.2)}`,
-                          color: BRAND.cyan,
-                          fontSize: '0.68rem',
-                        }}
-                      />
-                    ))}
-                  </Box>
-                </Box>
-              </motion.div>
+              <HeroPreviewCard />
             </Grid>
           </Grid>
         </Container>
@@ -338,3 +246,5 @@ export const HeroSection: React.FC = () => {
     </Box>
   );
 };
+
+export default HeroSection;

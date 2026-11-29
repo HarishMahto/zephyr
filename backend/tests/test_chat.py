@@ -56,6 +56,21 @@ def test_chat_message_too_long_fails(client):
     assert response.status_code == 422
 
 
+def test_chat_gemini_value_error_returns_422(client, mock_gemini):
+    """ValueError from GeminiService returns 422."""
+    mock_gemini.chat_with_sources.side_effect = ValueError(
+        "Invalid prompt value"
+    )
+    response = client.post(
+        "/api/chat/message",
+        json={
+            "message": "Test message",
+            "sessionId": "session_val_err",
+        },
+    )
+    assert response.status_code == 422
+
+
 def test_chat_gemini_error_returns_503(client, mock_gemini):
     """Gemini service error returns 503."""
     mock_gemini.chat_with_sources.side_effect = RuntimeError(

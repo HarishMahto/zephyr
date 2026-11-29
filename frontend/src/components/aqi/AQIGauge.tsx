@@ -1,16 +1,25 @@
+/**
+ * AQIGauge — Circular SVG gauge displaying the current AQI reading.
+ *
+ * Renders a colour-coded arc scaled to the 0–500 AQI range with an animated
+ * CountUp figure in the centre. Supports a `compact` variant for sidebars.
+ */
 import React from 'react';
 import { Box, Typography } from '@mui/material';
 import { motion } from 'framer-motion';
 import CountUp from 'react-countup';
 
 interface AQIGaugeProps {
+  /** Numeric US/EU Air Quality Index value (clamped to 500 for arc fill). */
   aqi: number;
+  /** CSS colour matching the current AQI risk tier. */
   color: string;
+  /** Reduced gauge size for sidebar cards. */
   compact?: boolean;
 }
 
 /** Circular animated SVG gauge displaying the numeric AQI score. */
-export const AQIGauge: React.FC<AQIGaugeProps> = ({ aqi, color, compact = false }) => {
+const AQIGauge: React.FC<AQIGaugeProps> = ({ aqi, color, compact = false }) => {
   const size = compact ? 108 : 160;
   const center = size / 2;
   const r = compact ? 42 : 54;
@@ -71,3 +80,5 @@ export const AQIGauge: React.FC<AQIGaugeProps> = ({ aqi, color, compact = false 
     </Box>
   );
 };
+
+export default AQIGauge;
